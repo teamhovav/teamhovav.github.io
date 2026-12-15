@@ -12,17 +12,48 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
+<script>
+// כתובת היומן ב-Google (אפליקציית האינטרנט שנגמרת ב-exec)
+var APP = 'https://script.google.com/macros/s/AKfycbzO3mi9Wj3rZI-CjJHUMdTbAk5E5wcMDpUSZlTKF6pCQS_B0fhWHUCsPqPN47DO-tdM8w/exec';
+var TARGET = APP + location.search;
+var standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+// נפתח מהאייקון במסך הבית: עוברים ישר ליומן
+if (standalone) location.replace(TARGET);
+</script>
 <style>
-html,body{margin:0;height:100%;background:#fff}
-iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#fff}
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;background:#fff;color:#121a2b;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 20px 40px;border-top:6px solid #c62a3f}
+img{width:150px;height:150px;border-radius:32px;box-shadow:0 6px 24px rgba(29,61,120,.18)}
+h1{font-size:30px;margin:20px 0 4px;color:#1d3d78}
+.sub{margin:0 0 26px;color:#5b6478;font-size:17px}
+a.go{display:block;width:100%;max-width:360px;padding:17px;border-radius:14px;background:#c62a3f;color:#fff;font-size:20px;font-weight:700;text-decoration:none}
+a.go:focus-visible{outline:3px solid #1d3d78;outline-offset:3px}
+.how{margin-top:30px;max-width:360px;width:100%;background:#eef3fb;border-radius:16px;padding:18px 20px;text-align:right;font-size:16px;line-height:1.7}
+.how h2{font-size:17px;margin:0 0 6px;color:#1d3d78}
+.how ol{margin:0;padding-inline-start:20px}
+.how b{color:#1d3d78}
 </style>
 </head>
 <body>
-<iframe id="app" title="Hovav Team – יומן תזונה" allow="clipboard-write"></iframe>
+<img src="icon-512.png" alt="הלוגו של Hovav Team">
+<h1>Hovav Team</h1>
+<p class="sub">יומן תזונה</p>
+<a class="go" id="go" href="#">פתיחת היומן</a>
+<div class="how" id="how">
+<h2>שמירה כאפליקציה במסך הבית</h2>
+<ol id="steps"></ol>
+</div>
 <script>
-// כתובת האתר ב-Google (אפליקציית האינטרנט שנגמרת ב-exec)
-const APP = 'https://script.google.com/macros/s/AKfycbzO3mi9Wj3rZI-CjJHUMdTbAk5E5wcMDpUSZlTKF6pCQS_B0fhWHUCsPqPN47DO-tdM8w/exec';
-document.getElementById('app').src = APP + location.search;
+document.getElementById('go').href = TARGET;
+var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+var android = /Android/.test(navigator.userAgent);
+var steps = ios
+  ? ['פותחים את הדף הזה ב-<b>Safari</b>', 'לוחצים על כפתור השיתוף <b>⬆️</b>', 'גוללים ובוחרים <b>"הוסף למסך הבית"</b>', 'לוחצים <b>"הוסף"</b>. מעכשיו פותחים מהאייקון']
+  : android
+  ? ['לוחצים על שלוש הנקודות <b>⋮</b> למעלה', 'בוחרים <b>"הוספה למסך הבית"</b> או <b>"התקנת אפליקציה"</b>', 'מאשרים. מעכשיו פותחים מהאייקון']
+  : ['פותחים את הקישור הזה בטלפון', 'שומרים אותו במסך הבית לפי ההוראות שיופיעו שם'];
+document.getElementById('steps').innerHTML = steps.map(function(s){return '<li>'+s+'</li>'}).join('');
 </script>
 </body>
 </html>
