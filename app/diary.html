@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="hv-ver" content="1797924663">
+<meta name="hv-ver" content="1797951513">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -225,6 +225,11 @@ table.sum .none{color:var(--mute)}
 td.mcol{white-space:nowrap}
 td.mcol .v{font-weight:800}
 
+.smsb{width:100%;margin-top:8px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--deep);font:700 15px Assistant,sans-serif;cursor:pointer}
+:root[data-theme=dark] .smsb{color:var(--p)}
+.smf{margin-top:10px;padding:12px;border:1px solid var(--line);border-radius:12px;display:grid;gap:8px}.smf label{display:grid;gap:4px;font-weight:700}.smf input{font:inherit;font-size:16px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card,#fff);color:inherit}.smf .note{margin:0}
+.smbt{display:flex;gap:8px}.smok{margin:8px 0 0;padding:10px;border-radius:10px;background:light-dark(#e8f5ec,#16301f);color:light-dark(#1d6b35,#8fd6a5);font-weight:700;text-align:center}
+.it.sm{border:1px solid var(--line);border-radius:12px;margin:6px 0;padding:10px}.smact{display:flex;align-items:center;gap:6px;flex-shrink:0}.smact .x{border:0;background:transparent;font-size:18px;cursor:pointer;min-width:40px;min-height:40px}
 .skipb{width:100%;margin-top:8px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--mute);font:600 15px Assistant,sans-serif;cursor:pointer}
 .empty.sk{color:var(--deep);font-weight:700}
 :root[data-theme=dark] .empty.sk{color:#9db8ea}
@@ -907,7 +912,7 @@ const rbar=(v,a,cls='meter')=>{const [lo,hi]=a,sc=hi?hi*(hi>lo?1.08:1):0,st=rst(
   return `<div class="${cls}${st.c?' '+st.c:''}">${hi>lo?`<i class="zone" style="inset-inline-start:${lo/sc*100}%;width:${(hi-lo)/sc*100}%"></i>`:''}<span style="width:${sc?Math.min(100,v/sc*100):0}%"></span></div>`};
 
 /* ---- שמירה לשרת ---- */
-const dirty=new Set();let timer=0,busy=false,customDirty=false;
+const dirty=new Set();let timer=0,busy=false,customDirty=false,smDirty=false,SMF=null,SMOK=null;
 const sync=t=>$('sync').textContent=t;
 let NAT=null;
 function natState(){if(!NAT||RO||BOOT.mode!=='trainee')return;const ks=Object.keys(D.days||{});
@@ -918,6 +923,7 @@ async function flush(){
   busy=true;
   try{
     if(customDirty){customDirty=false;await run('saveCustom',CODE,D.custom)}
+    if(smDirty){smDirty=false;await run('saveMeals',CODE,D.sm)}
     for(const k of [...dirty]){dirty.delete(k);await run('saveDay',CODE,k,day(k),tot(k))}
     sync(dirty.size?'שומר…':'נשמר ✓');
   }catch(e){sync('אין חיבור, מנסה שוב…');timer=setTimeout(flush,5000)}
@@ -983,8 +989,23 @@ function meals(){
    return `<div class="meal${op?'':' shut'}"><div class="mh"><h3><button type="button" class="mtg" data-mtog="${m}" aria-expanded="${op}">${l}<i aria-hidden="true">▾</i></button></h3><span data-mt="${m}">${Math.round(t.k)} קל׳ · חלבון ${r1(t.p)} · פחמ׳ ${r1(t.c)} · שומן ${r1(t.f)}</span>${cnt?`<small class="mcnt">${cnt} ${cnt===1?'פריט':'פריטים'}${op?'':' · לחצו לפתיחה'}</small>`:''}</div>
    <div class="mbody"${op?'':' hidden'}>${es.length?es.map((e,i)=>{const x=food(e.id);if(!x)return '';const g=isG(e,x),w=wt(x),can=!x.base&&w>0&&!RO,ii=m+'-'+i;return `<div class="ent"><div><div class="nm">${esc(x.n)}</div><div class="amt">${g?(x.base?'ערכים לפי '+gl(x):esc(x.a)+' · לפי '+gl(x)):esc(x.a)}</div><div class="sub" data-es="${ii}">${sub(x,e.q)}</div></div>
    ${RO?`<div class="qty"><b>${g?r1(e.q*w)+' '+gu(x):e.q+' יח׳'}</b></div>`:`<div class="qty">${g?'':`<button data-dq="${ii}" aria-label="פחות">−</button>`}<input type="number" inputmode="decimal" min="0" step="${g?1:0.5}" value="${g?r1(e.q*w):e.q}" data-qi="${ii}" aria-label="כמות ${esc(x.n)}">${g?'':`<button data-iq="${ii}" aria-label="עוד">+</button>`}${can?`<button class="tg" data-tg="${ii}" aria-label="החלפה בין יחידות לגרמים">${g?gu(x):'יח׳'}</button>`:`<span class="u">${g?gu(x):'יח׳'}</span>`}<button class="x" data-rm="${ii}" aria-label="הסרת ${esc(x.n)}">×</button></div>`}</div>`}).join(''):emptyMeal(m)}
-   ${RO?'':`<button class="addm" data-open="${m}">+ הוספת מאכל</button>`}${skipB(m)}</div></div>`}).join('');
+   ${RO?'':`<button class="addm" data-open="${m}">+ הוספת מאכל</button>`}${RO||!cnt?'':smBox(m,es)}${skipB(m)}</div></div>`}).join('');
 }
+/* ---- ארוחות קבועות: שומרים ארוחה פעם אחת ומוסיפים אותה בלחיצה ---- */
+const smTot=it=>it.reduce((t,e)=>{const x=food(e.id);if(x){t.k+=x.k*e.q;t.p+=x.p*e.q;t.c+=x.c*e.q;t.f+=x.f*e.q}return t},{k:0,p:0,c:0,f:0});
+const smAmt=e=>{const x=food(e.id);return x?(isG(e,x)?r1(e.q*wt(x))+' '+gu(x):(e.q===1?'':e.q+' × ')+x.a):''};
+function smBox(m,es){
+  if(SMOK===m)return `<p class="smok" role="status">⭐ נשמר! בפעם הבאה: "+ הוספת מאכל" ← הארוחות הקבועות שלי</p>`;
+  if(SMF!==m)return `<button class="smsb" data-smsv="${m}">⭐ לשמור כארוחה קבועה</button>`;
+  const nm=(food(es[0].id)||{}).n||'';
+  return `<form class="smf" data-smf="${m}"><label>איך לקרוא לארוחה?<input id="smn" maxlength="60" required value="${esc(es.length>1?nm+' ועוד':nm)}"></label>
+  <p class="note">נשמרים כל המאכלים שבארוחה עם הכמויות שלהם. בפעם הבאה מוסיפים את כולם בלחיצה אחת.</p>
+  <div class="smbt"><button class="btn" type="submit">שמירה</button><button class="btn ghost" type="button" data-smx="1">ביטול</button></div></form>`}
+function smList(){
+  if(PM||!(D.sm||[]).length)return '';
+  return `<h3 class="pfav">⭐ הארוחות הקבועות שלי</h3>`+D.sm.map((s,i)=>{const t=smTot(s.it),ok=s.it.filter(e=>food(e.id));
+   return `<div class="it sm"><div><b>${esc(s.n)}</b><div class="sub">${ok.map(e=>esc(food(e.id).n)+(smAmt(e)?' ('+esc(smAmt(e))+')':'')).join(' · ')}</div><div class="sub">${Math.round(t.k)} קל׳ · חלבון ${r1(t.p)} · פחמ׳ ${r1(t.c)} · שומן ${r1(t.f)}</div></div>
+   <div class="smact"><button class="btn" data-smadd="${i}" aria-label="הוספת ${esc(s.n)}">+ הוספה</button><button class="x" data-smdel="${i}" aria-label="מחיקת ${esc(s.n)}">🗑️</button></div></div>`}).join('')}
 function week(){
   const cy=!!D.goals.cyc,ks=[...Array(7)].map((_,i)=>shift(S.day,i-6)),gks=ks.map(k=>gk(gD(D.goals,k))),gK=gk(D.goals),vals=ks.map(k=>tot(k).k),max=Math.max(...(cy?gks:[gK]),...vals,1)*1.1;
   $('week').innerHTML=(!cy&&gK?`<div class="gl" style="bottom:calc(${gK/max}*(100% - 42px) + 42px)"><span>יעד</span></div>`:'')+ks.map((k,i)=>`<button class="col${k===S.day?' sel':''}" data-go="${k}" aria-label="${pd(k).toLocaleDateString('he-IL',{weekday:'long'})}: ${Math.round(vals[i])} קלוריות${cy&&gks[i]?', יעד '+fmt(gks[i]):''}">${cy&&gks[i]?`<i class="cgl" style="bottom:calc(${gks[i]/max}*(100% - 42px) + 42px)"></i>`:''}<em>${vals[i]?Math.round(vals[i]):''}</em><div class="b" style="height:calc(${vals[i]/max}*(100% - 42px))"></div><small>${pd(k).toLocaleDateString('he-IL',{weekday:'narrow'})}</small></button>`).join('');
@@ -1446,7 +1467,7 @@ function picker(){
   const list=foods().filter(x=>match(x,S.ptop,S.pcat)&&(!q||x.n.includes(q)||x.grp.includes(q)||(q.length>2&&x.cat.includes(q))));
   const it=x=>`<div class="it"><div>${pimg(x)}<b>${esc(x.n)}</b> <span class="sub amt">· ${esc(x.a)}</span><div class="sub">${sub(x,1)}</div></div>${gadd(x,'padd')}</div>`;
   const fav=!q&&S.ptop==='הכול'?freq():[];
-  let seen=false;$('plist').innerHTML=(fav.length?`<h3 class="pfav">⭐ מה שאני אוכל הכי הרבה</h3>${fav.map(it).join('')}<h3 class="pfav">כל המאכלים</h3>`:'')+(!q&&S.pcat==='שווארמה'?builder('padd'):list.map(x=>{if(!q&&x.cat==='שווארמה'){if(seen)return '';seen=true;return swPick.replace('data-gosw','data-pgosw')}return it(x)}).join(''))+
+  let seen=false;const sml=q||S.ptop!=='הכול'?'':smList();$('plist').innerHTML=sml+(fav.length?`<h3 class="pfav">⭐ מה שאני אוכל הכי הרבה</h3>${fav.map(it).join('')}<h3 class="pfav">כל המאכלים</h3>`:sml?'<h3 class="pfav">כל המאכלים</h3>':'')+(!q&&S.pcat==='שווארמה'?builder('padd'):list.map(x=>{if(!q&&x.cat==='שווארמה'){if(seen)return '';seen=true;return swPick.replace('data-gosw','data-pgosw')}return it(x)}).join(''))+
   (PM?(list.length?'':'<p class="empty">לא נמצא. מאכל שאין בבנק אפשר לכתוב בטקסט החופשי של הארוחה.</p>'):`<details ${list.length?'':'open'}><summary>לא מצאתם? הוסיפו מאכל משלכם</summary><form class="form" id="cf">
    <label class="w">שם המאכל<input id="cn" required value="${esc(q)}"></label>
    <label class="w">כמות (למשל: פרוסה, 100 גרם, כוס)<input id="ca" required></label>
@@ -1468,7 +1489,7 @@ const dayText=k=>{const t=tot(k),dd=day(k),g=gD(D.goals,k);let s=pd(k).toLocaleD
   return s+`\nסה״כ: ${Math.round(t.k)} קלוריות | חלבון ${r1(t.p)} ג׳ | פחמימה ${r1(t.c)} ג׳ | שומן ${r1(t.f)} ג׳`+(gk(g)?`\nיעד${g.lbl?' ('+g.lbl+')':''}: ${rtx(rg(g,'k'),'k')} קלוריות | חלבון ${rtx(rg(g,'p'))} ג׳ | פחמימה ${rtx(rg(g,'c'))} ג׳ | שומן ${rtx(rg(g,'f'))} ג׳`:'')};
 
 function openDiary(t,ro,day){
-  D={goals:t.goals,days:t.days||{},custom:t.custom||[],shared:t.shared||[],menuAll:t.menu||null,track:t.track||[],aim:t.aim||{g:'',r:''},wd:t.wd||[]};Object.defineProperty(D,'menu',{get:()=>menuFor(D.menuAll,pd(S.day).getDay()),enumerable:true});CODE=t.code;RO=ro;S.day=day||dk(new Date());
+  D={goals:t.goals,days:t.days||{},custom:t.custom||[],shared:t.shared||[],menuAll:t.menu||null,track:t.track||[],aim:t.aim||{g:'',r:''},wd:t.wd||[],sm:t.sm||[]};SMF=null;Object.defineProperty(D,'menu',{get:()=>menuFor(D.menuAll,pd(S.day).getDay()),enumerable:true});CODE=t.code;RO=ro;S.day=day||dk(new Date());
   document.body.classList.toggle('ro',ro);
   $('dtitle').textContent=ro?'היומן של '+t.name:'שלום '+t.name;
   $('backc').hidden=!ro;$('sendp').hidden=ro;sync('');S.tab='day';
@@ -1793,6 +1814,10 @@ document.addEventListener('click',async e=>{if(e.target.matches&&e.target.matche
   else if(d.nav!==undefined){S.day=d.nav==='0'?dk(new Date()):shift(S.day,-d.nav);renderDay()}
   else if(d.go){S.day=d.go;renderDay()}
   else if(d.open)openPicker(d.open);
+  else if(d.smsv){SMF=d.smsv;meals();const i=$('smn');if(i){i.focus();i.select()}}
+  else if(d.smx){SMF=null;meals()}
+  else if(d.smadd){const s=D.sm[+d.smadd],m=S.pmeal;if(!s)return;let n=0;s.it.forEach(e=>{if(food(e.id)){addFood(e.id,m,e.q,e.m);n++}});closePicker();const el=document.querySelector(`[data-open="${m}"]`);if(el)el.closest('.meal').scrollIntoView({block:'center'})}
+  else if(d.smdel){const s=D.sm[+d.smdel];if(s&&confirm(`למחוק את הארוחה הקבועה "${s.n}"?\nמה שכבר רשמת ביומן נשאר.`)){D.sm.splice(+d.smdel,1);smDirty=true;save();picker()}}
   else if(d.dq||d.iq){const [m,i]=ix(d.dq||d.iq);const en=eday(S.day)[m][i];en.q=Math.max(0.5,r1(en.q+(d.iq?1:-1)));save();meals();live()}
   else if(d.tg){const [m,i]=ix(d.tg);const en=eday(S.day)[m][i];if(en.m==='g')delete en.m;else en.m='g';save();meals()}
   else if(d.skip){(eday(S.day).x??={})[d.skip]=1;save();renderDay()}
@@ -1869,6 +1894,9 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.id==='pq')picker();
 });
 document.addEventListener('submit',async e=>{e.preventDefault();
+  if(e.target.dataset.smf){const m=e.target.dataset.smf,n=$('smn').value.trim();if(!n)return;
+    const it=(day(S.day)[m]||[]).filter(x=>food(x.id)).map(x=>x.m?{id:x.id,q:x.q,m:x.m}:{id:x.id,q:x.q});if(!it.length)return;
+    (D.sm||(D.sm=[])).push({n,it});smDirty=true;save();SMF=null;SMOK=m;meals();clearTimeout(smBox.t);smBox.t=setTimeout(()=>{SMOK=null;if(!$('diary').hidden)meals()},4000);return}
   if(e.target.id==='mcf'){const v=id=>Math.max(0,parseFloat($(id).value)||0),g=$('mct').value==='g';
     const x={id:'u'+Date.now(),n:$('mcn').value.trim(),a:g?'100 גרם':($('mca').value.trim()||'יחידה'),k:0,p:v('mcp'),c:v('mcc'),f:v('mcf2'),w:g?100:(v('mcw')||0),base:g};if(MBC){if(MBC.bc)x.bc=MBC.bc;if(MBC.img)x.img=MBC.img}MBC=null;
     if(!x.n)return;D.custom.push(x);customDirty=true;save();MYO=false;$('q').value='';S.top='שלי';S.cat='הכול';S.sort='';bank();flash('msg3',`${x.n} נשמר בבנק שלך ✓`)}
