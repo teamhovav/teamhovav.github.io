@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="hv-ver" content="1797922903">
+<meta name="hv-ver" content="1797923710">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -374,6 +374,7 @@ table.sum .why.okw{color:var(--ok)}
 .eat .btns{margin-top:8px}.eat .btns .btn{min-height:36px;padding:4px 12px;font-size:14px}
 .delw{padding-bottom:24px}.delme{margin-top:28px;padding-top:14px;border-top:1px solid var(--line);text-align:center}.delme .linkb{color:var(--mute);font-size:14px}.ro .delme{display:none}
 .dell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:var(--mute)}
+.itbox{margin-top:10px;border:2px solid var(--deep);border-radius:12px;padding:10px 12px;background:var(--card)}.itamt{display:flex;align-items:center;gap:8px;margin-top:6px}.itamt input{width:90px;font:inherit;font-size:17px;padding:6px 8px}.ith{margin:6px 0 0;font-size:14px}.itn{margin:6px 0 0;font-size:14px;color:var(--mute)}.itql input{max-width:none;flex:none;height:auto;min-height:0;box-sizing:border-box;width:100%;font:16px Assistant,sans-serif;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.itql{display:flex;flex-direction:column;gap:4px;margin-top:10px;font-weight:600}.itsw .swa[aria-pressed=true]{outline:2px solid var(--deep)}
 .sumfree{color:var(--mute);font-weight:600;margin:10px 0 0}
 .pimg{float:inline-start;width:46px;height:46px;object-fit:cover;border-radius:8px;margin-inline-end:10px;border:1px solid var(--line);cursor:zoom-in;background:#fff}
 #zoom{position:fixed;inset:0;z-index:99;background:rgba(10,20,40,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:zoom-out}#zoom[hidden]{display:none}
@@ -1102,7 +1103,9 @@ const TH={p:6,c:10,f:4};
 /* שורה בתפריט אחרי החלפה: מאכל אחד או כמה מאכלים משולבים */
 const rowItems=(m,ri,r)=>{const p=(day(S.day).rp||{})[m+':'+ri],L=p?(p.it||[p]).filter(a=>a&&food(a.id)).map(a=>({id:a.id,q:a.q,was:r[0]&&r[0].id,role:r[0]&&food(r[0].id)?domM(food(r[0].id)):null})):[];return L.length?L:(r[0]&&food(r[0].id)?[r[0]]:[])};
 let ITSW=null,ITC=null;
-const capd=(m,ri)=>!!((day(S.day).cap||{})[m+':'+ri]);
+const capd=(m,ri)=>!!((day(S.day).cap||{})[m+':'+ri])||!!(((day(S.day).rp||{})[m+':'+ri]||{}).fx);
+const capOnly=(m,ri)=>!!((day(S.day).cap||{})[m+':'+ri]);
+// fx = כמות שהמתאמן בחר בעצמו בהחלפה: לא משנים אותה, ומאזנים את שאר היום
 const hasRp=m=>Object.keys(day(S.day).rp||{}).some(k=>k.startsWith(m+':'))||xtra(m).length>0;
 let MADJ=null,SWO=null;const SWS={};
 /* מה נשאר להשלים היום, ובאיזה יחס להגדיל או להקטין את מקורות החלבון, הפחמימה והשומן בארוחות שנשארו */
@@ -1160,10 +1163,30 @@ function cmbBox(k,z,d,q0,qa,ex){const sel=ITC.sel.map(id=>food(id)).filter(Boole
       const lbl=sh.every(v=>v===sh[0])?(sel.length===2?'חצי־חצי':'שליש מכל אחד'):sel.map((x,i)=>Math.round(sh[i]*100)+'% '+esc(x.n)).join(' · ');
       return `<button type="button" class="swa cmbr" data-itcr="${k}|${q0}|${qa}|${sel.map((x,i)=>esc(x.id)+','+qs[i]).join(';')}"><span>${lbl}</span><b>${sel.map((x,i)=>`${esc(x.n)} ${esc(mAmt(x,qs[i]))}`).join(' + ')}</b></button>`}).join('')}</div>`}
   return h+'</div>'}
-function itPanel(m,ri,a){const x=food(a.id),z=domM(x),q=aq(m,a,ri),d=x[z]*q,k=m+':'+ri,ex=new Set([x.grp]),O=optCalc(z,d,ex);
-  return `<div class="defb itsw"><b>מה מתאים לך במקום ${esc(x.n)}?</b> (אותה כמות ${MZN[z]}, ${r1(d)} ג׳)<div class="defo">${O.map(o=>`<button type="button" class="swa" data-itrp="${k}|${esc(o.x.id)}|${o.q}|${a.q}|${q}">${esc(o.x.n)} · <b>${esc(mAmt(o.x,o.q))}</b></button>`).join('')||'<span class="sub">אין הצעות למאכל הזה.</span>'}</div>
+/* "לא מסתדר לי": המתאמן בוחר בעצמו מקור אחר מאותו סוג, בכמות שמחליפה בדיוק (או בכמות אחרת, ושאר היום מתעדכן) */
+let ITP=null,ITQ='';
+const eqQ=(x,z,d)=>rq(x,d/(x[z]||1));
+const amtIn=(x,q)=>x.base?Math.round(q*100):q;
+function itOpts(z,d,ex){return cands(z,ex).map(it=>{const q=eqQ(it.x,z,d),kz=(z==='f'?9:4)*it.x[z]*q;return {x:it.x,q,t:'MBL'.indexOf(it.tg)}}).sort((a,b)=>a.t-b.t)}
+function itRes(k,z,ex,d){const q=ITQ.trim();if(q.length<2)return '';const cur=new Set(cands(z,ex).map(it=>it.x.id));
+  const L=foods().filter(x=>!x.del&&!ex.has(x.grp)&&!cur.has(x.id)&&domM(x)===z&&x[z]>0&&(x.n.includes(q)||x.grp.includes(q))).slice(0,10);
+  return L.length?L.map(x=>{const qq=eqQ(x,z,d);return `<button type="button" class="swa" data-itpk="${k}|${esc(x.id)}">${esc(x.n)} · <b>${esc(mAmt(x,qq))}</b></button>`}).join(''):'<p class="sub">לא נמצא. נסו מילה אחרת.</p>'}
+function itPanel(m,ri,a){const x=food(a.id),z=domM(x),q=aq(m,a,ri),d=x[z]*q,k=m+':'+ri,ex=new Set([x.grp]),O=itOpts(z,d,ex),sel=ITP&&ITP.k===k?food(ITP.id):null;
+  let box='';
+  if(sel){const qq=eqQ(sel,z,d),u=sel.base?gu(sel):'יח׳';
+    box=`<div class="itbox"><b>${esc(sel.n)}</b><div class="itamt"><label>כמה ${sel.base?gl(sel):'יחידות'}?<input type="number" inputmode="decimal" min="0" step="${sel.base?5:0.5}" id="itamt" data-itamt="${esc(sel.id)}|${z}" value="${amtIn(sel,qq)}"></label><span>${u}</span></div>
+      <p class="ith" id="itah">${itHint(sel,z,qq,d)}</p>
+      <p class="itn">✏️ זו הכמות שמחליפה בדיוק. אפשר גם לרשום כמות אחרת, ושאר התפריט של היום יתעדכן בהתאם.</p>
+      <div class="btns"><button type="button" class="btn" data-itok="${k}|${a.q}|${q}">✓ להחליף</button></div></div>`}
+  return `<div class="defb itsw"><b>איזה מקור ${MZN[z]} כן מסתדר לך במקום ${esc(x.n)}?</b> <span class="sub">(צריך ${r1(d)} ג׳ ${MZN[z]})</span>
+  <p class="sub" style="margin:4px 0 0">בוחרים מהרשימה. ליד כל אחד: הכמות שמחליפה בדיוק.</p>
+  <div class="defo">${O.map(o=>`<button type="button" class="swa" data-itpk="${k}|${esc(o.x.id)}" aria-pressed="${!!sel&&sel.id===o.x.id}">${esc(o.x.n)} · <b>${esc(mAmt(o.x,o.q))}</b></button>`).join('')||'<span class="sub">אין הצעות למאכל הזה.</span>'}</div>
+  ${sel&&!O.some(o=>o.x.id===sel.id)?'':''}${box}
+  <label class="itql">🔎 מחפשים משהו אחר?<input type="search" class="swq" data-itq="${k}" value="${esc(ITQ)}" placeholder="למשל: ${z==='c'?'לחם, תירס, פירות':z==='p'?'טונה, גבינה, הודו':'אגוזים, טחינה'}" autocomplete="off" aria-label="חיפוש מקור ${MZN[z]} אחר"></label>
+  <div class="defo" id="itqr">${itRes(k,z,ex,d)}</div>
   ${ITC&&ITC.k===k?cmbBox(k,z,d,a.q,q,ex):`<button type="button" class="linkb" data-itc="${k}">➕ או לשלב כמה מקורות (למשל חצי טונה, חצי קוטג׳)</button>`}
   <button type="button" class="linkb" data-itx="1">ביטול</button></div>`}
+function itHint(x,z,q,d){const g=x[z]*q,df=g-d;return `${r1(g)} ג׳ ${MZN[z]} · ${Math.round(x.k*q)} קל׳`+(Math.abs(df)<=TH[z]?' <span class="swok">✓ בדיוק כמו בתפריט</span>':` <span class="swi2">(${df>0?'יותר':'פחות'} ב־${r1(Math.abs(df))} ג׳. נעדכן את שאר היום)</span>`)}
 /* אחרי החלפה: מה השתנה בשאר הערכים ומה עשינו כדי לאזן */
 function rpNote(m,ri,r){const L=rowItems(m,ri,r);if(!L[0]||!L[0].was||!r[0])return '';const xo=food(r[0].id);if(!xo)return '';const z=domM(xo),nw=itTot(L),o=[];
   for(const y of 'pcf'){if(y===z)continue;const d=nw[y]-xo[y]*r[0].q;if(Math.abs(d)<TH[y])continue;
@@ -1174,6 +1197,7 @@ const mItemA=(m,a,ri,main)=>{const x=food(a.id);if(!x)return '';const q=aq(m,a,r
   const itb=main&&open&&x.k*q>=40?(a.was?` <button type="button" class="linkb itb" data-itun="${m}:${ri}">↩ לחזור ל${esc((food(a.was)||{}).n||'מה שבתפריט')}</button>`:` <button type="button" class="linkb itb" data-itsw="${m}:${ri}">🔁 לא מסתדר לי</button>`)+(ITSW===m+':'+ri?itPanel(m,ri,a):''):'';
   return mItemB(m,a,ri,main,x,q,open).replace(/<\/div>$/,itb+'</div>')};
 const mItemB=(m,a,ri,main,x,q,open)=>{
+  if(main&&!capOnly(m,ri)&&capd(m,ri))return mItem({id:a.id,q:a.q}).replace(/<\/div>$/,'<small class="capn">✏️ הכמות שבחרת. שאר היום מתעדכן בהתאם.</small></div>');
   if(main&&capd(m,ri)&&open)return mItem({id:a.id,q:a.q}).replace(/<\/div>$/,`<small class="capn">נשאר כמו בתפריט, והשאר יושלם ממקור אחר. <button type="button" class="linkb" data-uncap="${m}:${ri}">ביטול</button></small></div>`);
   if(q===a.q)return mItem({id:a.id,q:a.q});
   return `<div class="mit adj"><b>${esc(x.n)}</b><span class="q"><s>${esc(mAmt(x,a.q))}</s> ${esc(mAmt(x,q))}</span><small>${sub(x,q)}</small>${main&&open&&q>a.q*1.15?`<button type="button" class="linkb capb" data-cap="${m}:${ri}">זה יותר מדי? להשלים ממקור אחר</button>`:''}</div>`};
@@ -1702,8 +1726,11 @@ document.addEventListener('click',async e=>{if(e.target.matches&&e.target.matche
     o[m]=adj?{s:'y',it:mItems(m)}:{s:v};save();renderMenu()}
   else if(d.adadd){const [m,id,q]=d.adadd.split('|'),dd=eday(S.day),ad=dd.ad??={};(ad[m]??=[]).push({id,q:+q});save();renderMenu()}
   else if(d.adrm){const [m,i]=d.adrm.split(':'),ad=eday(S.day).ad||{};(ad[m]||[]).splice(+i,1);if(ad[m]&&!ad[m].length)delete ad[m];save();renderMenu()}
-  else if(d.itsw){ITSW=ITSW===d.itsw?null:d.itsw;ITC=null;renderMenu()}
-  else if(d.itx){ITSW=null;ITC=null;renderMenu()}
+  else if(d.itsw){ITSW=ITSW===d.itsw?null:d.itsw;ITC=null;ITP=null;ITQ='';renderMenu()}
+  else if(d.itpk){const i=d.itpk.lastIndexOf('|');ITP={k:d.itpk.slice(0,i),id:d.itpk.slice(i+1)};renderMenu();const el=$('itamt');if(el){el.scrollIntoView({block:'center',behavior:'smooth'})}}
+  else if(d.itok){const [m,ri,q0,qa]=d.itok.split(/[:|]/),k=m+':'+ri,x=food(ITP&&ITP.id),v=parseFloat(($('itamt')||{}).value);if(!x||!(v>0)){const h=$('itah');if(h)h.textContent='רושמים כמות';return}
+    const qu=x.base?v/100:v,dd=eday(S.day);(dd.rp??={})[k]={id:x.id,q:rq(x,qu),fx:1};if(dd.cap)delete dd.cap[k];ITSW=null;ITP=null;ITQ='';save();renderMenu()}
+  else if(d.itx){ITSW=null;ITC=null;ITP=null;ITQ='';renderMenu()}
   else if(d.ovs){const [i,k,c]=d.ovs.split('|');b.disabled=true;try{TR=await run('setCut',BOOT.key,TR[+i].code,k,c);cards();flash('cm'+i,c==='cut'?'יורד ממנו מחר ✓':'נשמר: לא מורידים')}catch(err){b.disabled=false;flash('cm'+i,'שגיאה בשמירה')}}
   else if(d.cutc){const [z,k]=d.cutc.split('|'),dd=eday(S.day);(dd.cutc??={})[z]=k;save();renderMenu()}
   else if(d.cutx){CUTX=true;cutModal()}
@@ -1811,7 +1838,9 @@ document.addEventListener('click',async e=>{if(e.target.matches&&e.target.matche
 $('backc').onclick=async()=>{$('diary').hidden=true;$('coach').hidden=false;try{TR=await run('coachList',BOOT.key);FD=await run('coachFoods',BOOT.key);D.shared=FD.shared}catch(e){}cards();window.scrollTo(0,0)};
 document.addEventListener('change',async e=>{const t=e.target;if(t.dataset&&t.dataset.phadd){const [bi,bd,pose]=t.dataset.phadd.split('|'),c=!!t.closest('.mned'),f=t.files&&t.files[0],m=t.closest('.bph').querySelector('.phm');if(!f)return;t.value='';
     m.textContent='מעלה את התמונה…';try{const data=await shrink(f,1280,.82);phSet(await (c?run('addPhotoC',BOOT.key,TR[TK.i].code,+bi,bd,pose,data):run('addPhotoT',CODE,+bi,bd,pose,data)),c)}catch(err){m.textContent='לא עלה: '+err.message}return}if(t.dataset&&t.dataset.mevd!==undefined&&ME){const d=+t.dataset.mevd;ME.all.forEach(v=>v.d=v.d.filter(x=>x!==d));if(t.checked)ME.all[ME.vi].d.push(d),ME.all[ME.vi].d.sort();meRender();return}if(t.dataset&&t.dataset.swn){const [m,i]=t.dataset.swn.split(':'),a=SWS[m].it[+i],x=food(a.id),v=Math.max(0,parseFloat(String(t.value).replace(',','.'))||0);a.q=x.base?v/100:v;renderMenu();return}if(t.id==='mcimg'){scanLabel(t.files[0]);t.value='';return}if(t.id==='mcbc'){scanBC(t.files[0]);t.value='';return}if(t.id==='mct'){const g=t.value==='g';$('mcal').hidden=g;$('mcwl').hidden=g}if(t.type==='checkbox'&&t.dataset.cyh)cyInput(t)});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.mevn&&ME){ME.all[ME.vi].n=t.value;const b=document.querySelector(`[data-mev="${ME.vi}"]`);if(b&&b.firstChild)b.firstChild.textContent=t.value||mvName({},ME.vi);return}if(t.dataset&&t.dataset.swq){const m=t.dataset.swq;SWS[m].q=t.value;$('swr-'+m).innerHTML=swRes(m);return}
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.dataset&&t.dataset.itq){ITQ=t.value;const k=t.dataset.itq,[m,ri]=k.split(':'),r=((D.menu||{})[m]||{}).o[+ri],L=r&&rowItems(m,+ri,r),a=L&&L[0];if(a){const x=food(a.id),z=domM(x),q=aq(m,a,+ri);$('itqr').innerHTML=itRes(k,z,new Set([x.grp]),x[z]*q)}return}
+  if(t.dataset&&t.dataset.itamt){const [id,z]=t.dataset.itamt.split('|'),x=food(id),v=parseFloat(t.value),[m,ri]=ITP.k.split(':'),r=((D.menu||{})[m]||{}).o[+ri],a=r&&rowItems(m,+ri,r)[0];if(x&&a&&v>0){const o=food(a.id),d=o[z]*aq(m,a,+ri);$('itah').innerHTML=itHint(x,z,x.base?v/100:v,d)}return}if(t.dataset&&t.dataset.mevn&&ME){ME.all[ME.vi].n=t.value;const b=document.querySelector(`[data-mev="${ME.vi}"]`);if(b&&b.firstChild)b.firstChild.textContent=t.value||mvName({},ME.vi);return}if(t.dataset&&t.dataset.swq){const m=t.dataset.swq;SWS[m].q=t.value;$('swr-'+m).innerHTML=swRes(m);return}
   if(t.dataset.qi){const [m,i]=t.dataset.qi.split('-');const en=eday(S.day)[m][+i],x=food(en.id),v=parseFloat(t.value);if(!(v>=0))return;en.q=isG(en,x)?v/wt(x):v;save();live()}
   else if(t.dataset.gi)regram(t);
   else if(t.dataset.mnt){const m=t.dataset.mnt,o=eday(S.day).mn??={};if(o[m])o[m].t=t.value.slice(0,200);save()}
