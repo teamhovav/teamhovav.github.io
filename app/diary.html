@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="hv-ver" content="1798359258">
+<meta name="hv-ver" content="1798359584">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -98,6 +98,7 @@ input[type=search]{font:16px Assistant,sans-serif;min-height:44px;padding:8px 14
 select{font:16px Assistant,sans-serif;min-height:44px;padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{font:600 15px Assistant,sans-serif;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.sx{background:var(--soft);border-radius:12px;padding:8px 12px 12px;margin:-2px 0 10px;display:grid;gap:6px}.sx p{margin:2px 0;font-weight:700;font-size:15px}.sxr{display:flex;justify-content:space-between;align-items:center;gap:10px}.sxn{display:flex;flex-direction:column}.sxn small{color:var(--mute);font-size:13px}.sxq{display:flex;align-items:center;gap:6px}.sxq button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 20px Rubik,sans-serif;cursor:pointer}.sxq output{min-width:28px;text-align:center;font:700 18px Rubik,sans-serif}.sxt{font-weight:700;color:var(--p);font-size:14px}.sxa{justify-self:start}
 .bld{background:var(--soft);border-radius:16px;padding:18px;margin-bottom:18px;display:grid;gap:8px;max-width:640px}
 .bld p{margin:6px 0 0;font-weight:700}
 .bld .it{background:var(--card);border-radius:12px;padding:10px 12px;margin-top:8px;border:0}
@@ -966,14 +967,15 @@ null, // שווארמה הודו הוסרה; המקום נשמר כדי שמזה
 ["עוף", "שוקיים עוף בלי עור (צלוי)", [["100 גרם", 155, 24.2, 0, 5.7], ["שוק אחד בלי עור", "יחידה – 96 ג׳ בלי העצם", 149, 23.2, 0.0, 5.5]]],
 /* חלבה: ממוצע של חלבות שומשום רגילות (וניל) במאגר המותגים של USDA */
 ["חטיפים מתוקים", "חלבה", [["100 גרם", 533, 12.8, 49.9, 32.9], ["פרוסת חלבה דקה", "יחידה – 30 ג׳", 160, 3.8, 15.0, 9.9], ["כף חלבה", "20 גרם", 107, 2.6, 10.0, 6.6]]],
-/* מרקים: המרקים לפי USDA FNDDS (מרק עוף, ירקות, עדשים, אפונה, בורשט לסלק, ירקות לחמוסטה), קערה = 350 מ״ל. שוק ומשולש: USDA (מבושל, בלי העצם). קובה וקניידלך: חושבו ממרכיבים של USDA (סולת, בשר טחון 80/20, פטריות, מצה, ביצים, שמן) */
-["מרקים", "מרק עוף", [["100 גרם", 40, 3.44, 4.04, 1.14], ["מרק עוף – קערה בלי תוספות", "350 מ״ל", 140, 12.0, 14.1, 4.0], ["מרק עוף – קערה + שוק עוף אחד", "350 מ״ל + שוק", 256, 26.5, 14.1, 10.1], ["מרק עוף – קערה + 2 שוקיים", "350 מ״ל + 2 שוקיים", 373, 40.9, 14.1, 16.1], ["מרק עוף – קערה + 3 שוקיים", "350 מ״ל + 3 שוקיים", 489, 55.3, 14.1, 22.2], ["מרק עוף – קערה + משולש (כרע שלמה)", "350 מ״ל + משולש", 415, 42.3, 14.1, 20.1]]],
+/* מרקים: המרקים לפי USDA FNDDS, קערה = 350 מ״ל. שוק ופולקה: USDA (מבושל, בלי העצם). קובה וקניידלך: חושבו ממרכיבים של USDA (סולת, בשר טחון 80/20, פטריות, מצה, ביצים, שמן) */
+["מרקים", "מרק עוף", [["100 גרם", 40, 3.44, 4.04, 1.14], ["קערת מרק עוף", "350 מ״ל", 140, 12.0, 14.1, 4.0]]],
+["מרקים", "מרק קניידלך", [["100 גרם", 40, 3.44, 4.04, 1.14], ["קערת מרק קניידלך", "350 מ״ל", 140, 12.0, 14.1, 4.0]]],
+["מרקים", "מרק קובה סלק", [["100 גרם", 20, 0.52, 3.9, 0.37], ["קערת מרק קובה סלק", "350 מ״ל", 70, 1.8, 13.6, 1.3]]],
+["מרקים", "מרק קובה חמוסטה", [["100 גרם", 27, 0.84, 5.08, 0.45], ["קערת מרק קובה חמוסטה", "350 מ״ל", 94, 2.9, 17.8, 1.6]]],
 ["מרקים", "מרק ירקות", [["100 גרם", 27, 0.84, 5.08, 0.45], ["קערת מרק ירקות", "350 מ״ל", 94, 2.9, 17.8, 1.6]]],
 ["מרקים", "מרק עדשים", [["100 גרם", 60, 3.82, 10.2, 0.69], ["קערת מרק עדשים", "350 מ״ל", 210, 13.4, 35.7, 2.4]]],
 ["מרקים", "מרק אפונה", [["100 גרם", 61, 3.55, 10.59, 0.7], ["קערת מרק אפונה", "350 מ״ל", 214, 12.4, 37.1, 2.4]]],
-["מרקים", "מרק קניידלך", [["100 גרם", 40, 3.44, 4.04, 1.14], ["מרק קניידלך – קערה בלי תוספות", "350 מ״ל", 140, 12.0, 14.1, 4.0], ["מרק קניידלך – קערה + 2 קניידלך", "350 מ״ל + 2 קניידלך", 295, 16.7, 26.9, 13.3], ["מרק קניידלך – קערה + 3 קניידלך", "350 מ״ל + 3 קניידלך", 372, 19.0, 33.2, 18.0], ["מרק קניידלך – קערה + 4 קניידלך", "350 מ״ל + 4 קניידלך", 449, 21.3, 39.6, 22.7]]],
-["מרקים", "מרק קובה סלק", [["100 גרם", 20, 0.52, 3.9, 0.37], ["מרק קובה סלק – קערה בלי קובה", "350 מ״ל", 70, 1.8, 13.6, 1.3], ["מרק קובה סלק – קערה + קובה רגיל", "350 מ״ל + קובה רגיל", 162, 6.0, 24.2, 4.7], ["מרק קובה סלק – קערה + 2 קובה רגילים", "350 מ״ל + 2 קובה רגילים", 253, 10.3, 34.7, 8.2], ["מרק קובה סלק – קערה + 3 קובה רגילים", "350 מ״ל + 3 קובה רגילים", 345, 14.5, 45.2, 11.7], ["מרק קובה סלק – קערה + 4 קובה רגילים", "350 מ״ל + 4 קובה רגילים", 437, 18.7, 55.7, 15.1], ["מרק קובה סלק – קערה + 5 קובה רגילים", "350 מ״ל + 5 קובה רגילים", 528, 22.9, 66.2, 18.6], ["מרק קובה סלק – קערה + קובה גדול", "350 מ״ל + קובה גדול", 253, 10.3, 34.7, 8.2], ["מרק קובה סלק – קערה + 2 קובה גדולים", "350 מ״ל + 2 קובה גדולים", 437, 18.7, 55.7, 15.1], ["מרק קובה סלק – קערה + 3 קובה גדולים", "350 מ״ל + 3 קובה גדולים", 620, 27.1, 76.7, 22.0], ["מרק קובה סלק – קערה + קובה פטריות", "350 מ״ל + קובה פטריות", 138, 3.9, 24.8, 3.0], ["מרק קובה סלק – קערה + 2 קובה פטריות", "350 מ״ל + 2 קובה פטריות", 207, 6.0, 35.9, 4.7], ["מרק קובה סלק – קערה + 3 קובה פטריות", "350 מ״ל + 3 קובה פטריות", 275, 8.0, 47.1, 6.4], ["מרק קובה סלק – קערה + 4 קובה פטריות", "350 מ״ל + 4 קובה פטריות", 343, 10.1, 58.2, 8.1]]],
-["מרקים", "מרק קובה חמוסטה", [["100 גרם", 27, 0.84, 5.08, 0.45], ["מרק קובה חמוסטה – קערה בלי קובה", "350 מ״ל", 94, 2.9, 17.8, 1.6], ["מרק קובה חמוסטה – קערה + קובה רגיל", "350 מ״ל + קובה רגיל", 186, 7.2, 28.3, 5.0], ["מרק קובה חמוסטה – קערה + 2 קובה רגילים", "350 מ״ל + 2 קובה רגילים", 278, 11.4, 38.8, 8.5], ["מרק קובה חמוסטה – קערה + 3 קובה רגילים", "350 מ״ל + 3 קובה רגילים", 370, 15.6, 49.3, 11.9], ["מרק קובה חמוסטה – קערה + 4 קובה רגילים", "350 מ״ל + 4 קובה רגילים", 461, 19.8, 59.8, 15.4], ["מרק קובה חמוסטה – קערה + 5 קובה רגילים", "350 מ״ל + 5 קובה רגילים", 553, 24.0, 70.3, 18.8], ["מרק קובה חמוסטה – קערה + קובה גדול", "350 מ״ל + קובה גדול", 278, 11.4, 38.8, 8.5], ["מרק קובה חמוסטה – קערה + 2 קובה גדולים", "350 מ״ל + 2 קובה גדולים", 461, 19.8, 59.8, 15.4], ["מרק קובה חמוסטה – קערה + 3 קובה גדולים", "350 מ״ל + 3 קובה גדולים", 645, 28.3, 80.8, 22.3], ["מרק קובה חמוסטה – קערה + קובה פטריות", "350 מ״ל + קובה פטריות", 163, 5.0, 28.9, 3.3], ["מרק קובה חמוסטה – קערה + 2 קובה פטריות", "350 מ״ל + 2 קובה פטריות", 231, 7.1, 40.1, 5.0], ["מרק קובה חמוסטה – קערה + 3 קובה פטריות", "350 מ״ל + 3 קובה פטריות", 300, 9.2, 51.2, 6.7], ["מרק קובה חמוסטה – קערה + 4 קובה פטריות", "350 מ״ל + 4 קובה פטריות", 368, 11.2, 62.3, 8.4]]]
+["מרקים", "תוספות למרק", {"h": 1}, [["שוק עוף (במרק)", "יחידה – 57 ג׳ בלי העצם", 116, 14.4, 0.0, 6.1], ["פולקה / משולש (במרק)", "יחידה – 125 ג׳ בלי העצם", 275, 30.2, 0.0, 16.2], ["קניידל", "יחידה", 77, 2.3, 6.4, 4.7], ["קובה רגיל", "יחידה", 92, 4.2, 10.5, 3.5], ["קובה גדול", "יחידה", 183, 8.4, 21.0, 6.9], ["קובה פטריות", "יחידה", 68, 2.1, 11.1, 1.7]]]
 ];
 const kc=(p,c,f)=>Math.round((p*4+c*4+f*9)*10)/10;
 const BASE=[];G.forEach((g,gi)=>{if(!g)return;const [cat,grp,...rest]=g,hid=!Array.isArray(rest[0]),items=hid?rest[1]:rest[0];items.forEach((r,i)=>{const [n,a,k,p,c,f]=r.length===5?[grp,...r]:r;BASE.push({id:gi+'-'+i,cat,grp,n,a,k,p,c,f,base:r.length===5,...(hid?{hid:1}:{}),...(String(a).includes('+')?{w:-1}:{})})})});
@@ -1060,6 +1062,18 @@ const isG=(e,x)=>x.base||(e.m==='g'&&wt(x)>0);
 
 function addFood(id,m,q=1,md){const x=food(id);if(!x||RO)return;const d0=eday(S.day);if(d0.x)delete d0.x[m];const arr=d0[m];const ex=arr.find(e=>e.id===id&&e.m===md);if(ex)ex.q=r2(ex.q+q);else arr.push(md?{id,q:r2(q),m:md}:{id,q:r2(q)});save()}
 const gadd=(x,k)=>RO?'':`<span class="ga">${x.base?`<input type="number" inputmode="decimal" min="0" step="any" placeholder="${gu(x)}" data-gi="${esc(x.id)}" aria-label="כמות ב${gl(x)} של ${esc(x.n)}">`:`<input type="number" inputmode="decimal" min="0" step="0.5" placeholder="יח׳" data-gi="${esc(x.id)}" aria-label="מספר יחידות של ${esc(x.n)}">`}<button class="add" data-${k}="${esc(x.id)}" aria-label="הוספת ${esc(x.n)}">+</button></span>`;
+
+/* ---- מרקים: בוחרים קערה, ומתחת בוחרים כמה תוספות (קובה, שוק, פולקה, קניידלך) ---- */
+const SXK=['קובה רגיל','קובה גדול','קובה פטריות'],SXC=['שוק עוף (במרק)','פולקה / משולש (במרק)'];
+const SOUPX={'מרק עוף':SXC,'מרק קניידלך':['קניידל',...SXC],'מרק קובה סלק':SXK,'מרק קובה חמוסטה':SXK};
+const sxOf=x=>!x.base&&SOUPX[x.grp]?SOUPX[x.grp].map(n=>BASE.find(f=>f.grp==='תוספות למרק'&&f.n===n)).filter(Boolean):null;
+function sxBox(x){const L=sxOf(x);if(!L||RO||PM)return '';
+  return `<div class="sx" data-sxb="${esc(x.id)}" data-k="${x.k}" data-p="${x.p}"><p>כמה להוסיף לקערה?</p>${L.map(a=>`<div class="sxr"><span class="sxn"><b>${esc(a.n.replace(' (במרק)',''))}</b><small>${Math.round(a.k)} קל׳ · ${r1(a.p)} ג׳ חלבון ליחידה</small></span><span class="sxq"><button type="button" data-sxm="${esc(a.id)}" aria-label="פחות ${esc(a.n)}">−</button><output data-sxv="${esc(a.id)}" data-k="${a.k}" data-p="${a.p}" aria-live="polite">0</output><button type="button" data-sxp="${esc(a.id)}" aria-label="עוד ${esc(a.n)}">+</button></span></div>`).join('')}<div class="sxt"></div><button type="button" class="btn sxa" data-sxadd="${esc(x.id)}">+ הוספת הקערה</button></div>`}
+function sxTot(box){let k=+box.dataset.k,p=+box.dataset.p,n=0;box.querySelectorAll('output').forEach(o=>{const c=+o.textContent;n+=c;k+=c*o.dataset.k;p+=c*o.dataset.p});
+  box.querySelector('.sxt').textContent=n?`סה״כ הקערה עם התוספות: ${Math.round(k)} קל׳ · ${r1(p)} ג׳ חלבון`:'';}
+function sxAdd(id,m){const box=[...document.querySelectorAll('.sx')].find(b=>b.dataset.sxb===id);if(!box)return 0;
+  const L=[...box.querySelectorAll('output')].map(o=>[o.dataset.sxv,+o.textContent]).filter(a=>a[1]>0);
+  box.querySelectorAll('output').forEach(o=>o.textContent='0');sxTot(box);L.forEach(([a,n])=>addFood(a,m,n));return L.reduce((t,a)=>t+a[1],0)}
 function addG(b,x,m){const i=b.parentElement.querySelector('input'),n=parseFloat(i?.value);
   if(n>0&&x.base){addFood(x.id,m,n/100);return r1(n)+' '+gu(x)}
   if(n>0&&!x.base){addFood(x.id,m,r1(n));return r1(n)+' יח׳'}
@@ -1524,7 +1538,7 @@ function zoom(f){let z=$('zoom');if(!z){z=document.createElement('div');z.id='zo
 function bank(){
   const q=$('q').value.trim();
   let list=foods().filter(x=>match(x,S.top,S.cat)&&(!q||x.n.includes(q)||x.grp.includes(q)||(q.length>2&&x.cat.includes(q))));
-  const tr=x=>`<tr><td class="food">${pimg(x)}<div class="name">${esc(x.n)}</div><div class="amt">${esc(x.a)}</div>${mix(x)}</td><td class="num" data-l="קלוריות" data-v="k">${Math.round(x.k)}</td><td class="num p" data-l="חלבון" data-v="p">${x.p}</td><td class="num" data-l="פחמימה" data-v="c">${x.c}</td><td class="num" data-l="שומן" data-v="f">${x.f}</td><td class="act">${gadd(x,'badd')}${x.cat==='שלי'&&!RO?`<button class="cdel" data-cdel="${x.id}" aria-label="מחיקת ${esc(x.n)} מהבנק שלי" title="מחיקה מהבנק שלי">🗑</button>`:''}</td></tr>`;
+  const tr=x=>`<tr><td class="food">${pimg(x)}<div class="name">${esc(x.n)}</div><div class="amt">${esc(x.a)}</div>${mix(x)}${sxBox(x)}</td><td class="num" data-l="קלוריות" data-v="k">${Math.round(x.k)}</td><td class="num p" data-l="חלבון" data-v="p">${x.p}</td><td class="num" data-l="פחמימה" data-v="c">${x.c}</td><td class="num" data-l="שומן" data-v="f">${x.f}</td><td class="act">${gadd(x,'badd')}${x.cat==='שלי'&&!RO?`<button class="cdel" data-cdel="${x.id}" aria-label="מחיקת ${esc(x.n)} מהבנק שלי" title="מחיקה מהבנק שלי">🗑</button>`:''}</td></tr>`;
   let h;if(S.sort){h=[...list].sort((a,b)=>b[S.sort]-a[S.sort]).map(tr).join('')}else{let last='',seen=false;h=list.map(x=>{if(!q&&x.cat==='שווארמה'){if(seen)return '';seen=true;return `<tr class="g"><td colspan="6">שווארמה</td></tr><tr><td class="food wide" colspan="6">${swPick}</td></tr>`}const g=x.grp!==last?`<tr class="g"><td colspan="6">${esc(x.grp)}</td></tr>`:'';last=x.grp;return g+tr(x)}).join('')}
   $('myf').innerHTML=myForm(q);
   const sw=!q&&S.cat==='שווארמה';$('bld').innerHTML=sw?builder('badd'):'';$('tbl').hidden=sw;
@@ -1576,7 +1590,7 @@ function picker(){
   const list=foods().filter(x=>match(x,S.ptop,S.pcat)&&(!q||x.n.includes(q)||x.grp.includes(q)||(q.length>2&&x.cat.includes(q))));
   const it=x=>`<div class="it"><div>${pimg(x)}<b>${esc(x.n)}</b> <span class="sub amt">· ${esc(x.a)}</span><div class="sub">${sub(x,1)}</div></div>${gadd(x,'padd')}</div>`;
   const fav=!q&&S.ptop==='הכול'?freq():[];
-  let seen=false;const sml=q||S.ptop!=='הכול'?'':smList();$('plist').innerHTML=sml+(fav.length?`<h3 class="pfav">⭐ מה שאני אוכל הכי הרבה</h3>${fav.map(it).join('')}<h3 class="pfav">כל המאכלים</h3>`:sml?'<h3 class="pfav">כל המאכלים</h3>':'')+(!q&&S.pcat==='שווארמה'?builder('padd'):list.map(x=>{if(!q&&x.cat==='שווארמה'){if(seen)return '';seen=true;return swPick.replace('data-gosw','data-pgosw')}return it(x)}).join(''))+
+  let seen=false;const sml=q||S.ptop!=='הכול'?'':smList();$('plist').innerHTML=sml+(fav.length?`<h3 class="pfav">⭐ מה שאני אוכל הכי הרבה</h3>${fav.map(it).join('')}<h3 class="pfav">כל המאכלים</h3>`:sml?'<h3 class="pfav">כל המאכלים</h3>':'')+(!q&&S.pcat==='שווארמה'?builder('padd'):list.map(x=>{if(!q&&x.cat==='שווארמה'){if(seen)return '';seen=true;return swPick.replace('data-gosw','data-pgosw')}return it(x)+sxBox(x)}).join(''))+
   (PM?(list.length?'':'<p class="empty">לא נמצא. מאכל שאין בבנק אפשר לכתוב בטקסט החופשי של הארוחה.</p>'):`<details ${list.length?'':'open'}><summary>לא מצאתם? הוסיפו מאכל משלכם</summary><form class="form" id="cf">
    <label class="w">שם המאכל<input id="cn" required value="${esc(q)}"></label>
    <label class="w">כמות (למשל: פרוסה, 100 גרם, כוס)<input id="ca" required></label>
@@ -1943,14 +1957,16 @@ document.addEventListener('click',async e=>{if(e.target.matches&&e.target.matche
   else if(d.top){S.top=d.top;S.cat='הכול';bank()}
   else if(d.sub){S.cat=d.sub;bank()}
   else if(d.s){S.sort=S.sort===d.s?'':d.s;bank()}
-  else if(d.badd){const x=food(d.badd),g=addG(b,x,S.meal);flash('msg3',`${g?g+' ':''}${x.n} נוסף ל${MN[S.meal]}`);b.textContent='✓';setTimeout(()=>b.textContent='+',900)}
+  else if(d.badd){const x=food(d.badd),g=addG(b,x,S.meal);sxAdd(x.id,S.meal);flash('msg3',`${g?g+' ':''}${x.n} נוסף ל${MN[S.meal]}`);b.textContent='✓';setTimeout(()=>b.textContent='+',900)}
   else if(d.swb||d.swm){if(d.swb)S.sw.b=d.swb;else S.sw.m=d.swm;$('ov').hidden?bank():picker()}
   else if(d.gosw){S.top='אוכל בחוץ';S.cat='שווארמה';bank()}
   else if(d.pgosw){S.ptop='אוכל בחוץ';S.pcat='שווארמה';picker()}
   else if(d.ptop){S.ptop=d.ptop;S.pcat='הכול';picker()}
   else if(d.psub){S.pcat=d.psub;picker()}
   else if(d.padd&&PM){menuAdd(b,food(d.padd));b.classList.add('ok');b.textContent='✓';setTimeout(()=>{b.classList.remove('ok');b.textContent='+'},900)}
-  else if(d.padd){addG(b,food(d.padd),S.pmeal);b.classList.add('ok');b.textContent='✓';setTimeout(()=>{b.classList.remove('ok');b.textContent='+'},900)}
+  else if(d.sxp||d.sxm){const o=b.parentElement.querySelector('output');o.textContent=Math.max(0,(+o.textContent||0)+(d.sxp?1:-1));sxTot(b.closest('.sx'))}
+  else if(d.sxadd){const x=food(d.sxadd),inP=!!b.closest('#plist'),m=inP?S.pmeal:S.meal;addFood(x.id,m,1);const n=sxAdd(x.id,m);if(!inP)flash('msg3',`${x.n}${n?` עם ${n} תוספות`:''} נוסף ל${MN[m]}`);b.textContent=`✓ נוסף ל${MN[m]}`;setTimeout(()=>b.textContent='+ הוספת הקערה',1200)}
+  else if(d.padd){addG(b,food(d.padd),S.pmeal);sxAdd(d.padd,S.pmeal);b.classList.add('ok');b.textContent='✓';setTimeout(()=>{b.classList.remove('ok');b.textContent='+'},900)}
   else if(d.cm){CS.mode=d.cm;cards()}
   else if(d.cn){CS.day=shift(CS.day,-d.cn*(CS.mode==='week'?7:1));cards()}
   else if(d.sview){const i=+d.sview;b.disabled=true;
