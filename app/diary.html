@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="hv-ver" content="1798462200">
+<meta name="hv-ver" content="1798462676">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -99,6 +99,7 @@ select{font:16px Assistant,sans-serif;min-height:44px;padding:6px 10px;border-ra
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chips button{font:600 15px Assistant,sans-serif;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .sx{background:var(--soft);border-radius:12px;padding:8px 12px 12px;margin:-2px 0 10px;display:grid;gap:6px}.sx p{margin:2px 0;font-weight:700;font-size:15px}.sxr{display:flex;justify-content:space-between;align-items:center;gap:10px}.sxn{display:flex;flex-direction:column}.sxn small{color:var(--mute);font-size:13px}.sxq{display:flex;align-items:center;gap:6px}.sxq button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 20px Rubik,sans-serif;cursor:pointer}.sxq output{min-width:28px;text-align:center;font:700 18px Rubik,sans-serif}.sxt{font-weight:700;color:var(--p);font-size:14px}.sxa{justify-self:start}
+.enote{font-size:13px;color:var(--mute);margin:2px 0;white-space:pre-wrap}.rcb textarea,#cf textarea{font:16px Assistant,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}#cf .chk{flex-direction:row;align-items:center;gap:8px;display:flex;font-weight:600}#cf .chk input{width:22px;height:22px;min-height:0}
 .rcb{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 14px}.rcb summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}.rcb label{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-weight:600}.rcb input{flex:none;max-width:none;font:16px Assistant,sans-serif;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.rcb .it{background:var(--card);border-radius:10px;margin-top:6px}.rch{font-weight:700;margin:10px 0 4px}.rcr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.rcr small{color:var(--mute)}.rct{margin:8px 0;font-size:14px;color:var(--p);font-weight:600;line-height:1.6}
 .bld{background:var(--soft);border-radius:16px;padding:18px;margin-bottom:18px;display:grid;gap:8px;max-width:640px}
 .bld p{margin:6px 0 0;font-weight:700}
@@ -1251,11 +1252,12 @@ function rcBox(){if(PM||RO)return '';return `<details class="rcb" id="rcd" ${RCO
   <label class="w">שם המנה<input id="rcn" value="${esc(RC.n)}" placeholder="למשל: שניצל ברוטב קארי"></label>
   <label class="w">חיפוש רכיב<input type="search" id="rcq" placeholder="למשל: חזה עוף, אורז, שמן"></label>
   <div id="rcres"></div><div id="rclist"></div>
+  <label class="w">איך הכנתי (לא חובה)<textarea id="rcnote" rows="2" maxlength="300" placeholder="למשל: טיגנתי בכף שמן, הוספתי חלב קוקוס">${esc(RC.note||'')}</textarea></label>
   <label class="w">לכמה מנות זה מספיק? (אם בישלתם סיר שלם)<input id="rcs" type="number" inputmode="numeric" min="1" step="1" value="${RC.s||1}"></label>
   <button type="button" class="btn w" data-rcsave="1">שמירה והוספה ל${MN[S.pmeal]}</button><span class="msg" id="rcmsg" role="status"></span></details>`}
 function rcSave(){const n=($('rcn').value||'').trim(),s=Math.max(1,Math.round(+$('rcs').value||1));
   if(!n){flash('rcmsg','כתבו שם למנה');$('rcn').focus();return}if(!RC.it.length){flash('rcmsg','הוסיפו לפחות רכיב אחד');$('rcq').focus();return}
-  const t=rcTot(),x={id:'u'+Date.now(),n,a:s>1?`מנה (1 מתוך ${s})`:'מנה',k:0,p:r1(t.p/s),c:r1(t.c/s),f:r1(t.f/s),w:0,base:false,rc:{s,it:RC.it.map(e=>({...e}))}};
+  const t=rcTot(),x={id:'u'+Date.now(),n,a:s>1?`מנה (1 מתוך ${s})`:'מנה',k:0,p:r1(t.p/s),c:r1(t.c/s),f:r1(t.f/s),w:0,base:false,rc:{s,it:RC.it.map(e=>({...e}))}};const nt=(RC.note||'').trim().slice(0,300);if(nt)x.note=nt;
   D.custom.push(x);customDirty=true;addFood(x.id,S.pmeal);RC={n:'',s:1,it:[]};RCO=false;$('pq').value='';picker();
   const el=document.querySelector('#plist');if(el)el.insertAdjacentHTML('afterbegin',`<p class="madj">✓ "${esc(n)}" נוסף ל${MN[S.pmeal]} ונשמר ב"המאכלים שלי"</p>`)}
 function addG(b,x,m){const i=b.parentElement.querySelector('input'),n=parseFloat(i?.value);
@@ -1294,7 +1296,7 @@ function meals(){
   $('meals').innerHTML=MEALS.map(([m,l])=>{const t=tot(S.day,m);const es=dd[m]||[];
    const op=mOpen(m,es.length),cnt=es.filter(e=>food(e.id)).length;
    return `<div class="meal${op?'':' shut'}"><div class="mh"><h3><button type="button" class="mtg" data-mtog="${m}" aria-expanded="${op}">${l}<i aria-hidden="true">▾</i></button></h3><span data-mt="${m}">${Math.round(t.k)} קל׳ · חלבון ${r1(t.p)} · פחמ׳ ${r1(t.c)} · שומן ${r1(t.f)}</span>${cnt?`<small class="mcnt">${cnt} ${cnt===1?'פריט':'פריטים'}${op?'':' · לחצו לפתיחה'}</small>`:''}</div>
-   <div class="mbody"${op?'':' hidden'}>${es.length?es.map((e,i)=>{const x=food(e.id);if(!x)return '';const g=isG(e,x),w=wt(x),can=!x.base&&w>0&&!RO,ii=m+'-'+i;return `<div class="ent"><div><div class="nm">${esc(x.n)}</div><div class="amt">${g?(x.base?'ערכים לפי '+gl(x):esc(x.a)+' · לפי '+gl(x)):esc(x.a)}</div><div class="sub" data-es="${ii}">${sub(x,e.q)}</div></div>
+   <div class="mbody"${op?'':' hidden'}>${es.length?es.map((e,i)=>{const x=food(e.id);if(!x)return '';const g=isG(e,x),w=wt(x),can=!x.base&&w>0&&!RO,ii=m+'-'+i;return `<div class="ent"><div><div class="nm">${esc(x.n)}</div>${x.note?`<div class="enote">📝 ${esc(x.note)}</div>`:''}<div class="amt">${g?(x.base?'ערכים לפי '+gl(x):esc(x.a)+' · לפי '+gl(x)):esc(x.a)}</div><div class="sub" data-es="${ii}">${sub(x,e.q)}</div></div>
    ${RO?`<div class="qty"><b>${g?r1(e.q*w)+' '+gu(x):e.q+' יח׳'}</b></div>`:`<div class="qty">${g?'':`<button data-dq="${ii}" aria-label="פחות">−</button>`}<input type="number" inputmode="decimal" min="0" step="${g?1:0.5}" value="${g?r1(e.q*w):e.q}" data-qi="${ii}" aria-label="כמות ${esc(x.n)}">${g?'':`<button data-iq="${ii}" aria-label="עוד">+</button>`}${can?`<button class="tg" data-tg="${ii}" aria-label="החלפה בין יחידות לגרמים">${g?gu(x):'יח׳'}</button>`:`<span class="u">${g?gu(x):'יח׳'}</span>`}<button class="x" data-rm="${ii}" aria-label="הסרת ${esc(x.n)}">×</button></div>`}</div>`}).join(''):emptyMeal(m)}
    ${RO?'':`<button class="addm" data-open="${m}">+ הוספת מאכל</button>`}${RO||!cnt?'':smBox(m,es)}${skipB(m)}</div></div>`}).join('');
 }
@@ -1776,14 +1778,17 @@ function picker(){
   const it=x=>`<div class="it"><div>${pimg(x)}<b>${esc(x.n)}</b> <span class="sub amt">· ${esc(x.a)}</span><div class="sub">${sub(x,1)}</div></div>${gadd(x,'padd')}</div>`;
   const fav=!q&&S.ptop==='הכול'?freq():[];
   let seen=false;const sml=q||S.ptop!=='הכול'?'':smList();$('plist').innerHTML=sml+(fav.length?`<h3 class="pfav">⭐ מה שאני אוכל הכי הרבה</h3>${fav.map(it).join('')}<h3 class="pfav">כל המאכלים</h3>`:sml?'<h3 class="pfav">כל המאכלים</h3>':'')+(!q&&S.pcat==='שווארמה'?builder('padd'):list.map(x=>{if(!q&&x.cat==='שווארמה'){if(seen)return '';seen=true;return swPick.replace('data-gosw','data-pgosw')}return it(x)+sxBox(x)}).join(''))+
-  (PM?(list.length?'':'<p class="empty">לא נמצא. מאכל שאין בבנק אפשר לכתוב בטקסט החופשי של הארוחה.</p>'):`<details ${list.length?'':'open'}><summary>לא מצאתם? הוסיפו מאכל משלכם</summary><form class="form" id="cf">
+  (PM?(list.length?'':'<p class="empty">לא נמצא. מאכל שאין בבנק אפשר לכתוב בטקסט החופשי של הארוחה.</p>'):`<details ${list.length?'':'open'}><summary>✍️ יש לי את הערכים (הוספה מהירה)</summary><form class="form" id="cf">
    <label class="w">שם המאכל<input id="cn" required value="${esc(q)}"></label>
-   <label class="w">כמות (למשל: פרוסה, 100 גרם, כוס)<input id="ca" required></label>
+   <label class="w">כמות (למשל: ארוחה, פרוסה, כוס)<input id="ca" value="ארוחה"></label>
    <label class="w">משקל הכמות בגרמים (לא חובה, מאפשר לרשום לפי גרמים)<input id="cw" type="number" inputmode="decimal" min="0" step="any"></label>
    <label>חלבון (ג׳)<input id="cp" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
    <label>פחמימה (ג׳)<input id="cc" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
    <label>שומן (ג׳)<input id="cfat" type="number" inputmode="decimal" min="0" step="any" value="0"></label>
-   <button class="btn w" type="submit">שמירה והוספה</button></form></details>`+rcBox());
+   <label class="w">איך הכנתי / מה היה בזה (לא חובה)<textarea id="cnt" rows="2" maxlength="300" placeholder="למשל: שייטל בחלב קוקוס, אורז לבן, מעט שמן"></textarea></label>
+   <label class="chk w"><input type="checkbox" id="conce" checked> רק לפעם הזו (לא לשמור ב"המאכלים שלי")</label>
+   <p class="note w">הקלוריות מחושבות לבד מהחלבון, הפחמימה והשומן.</p>
+   <button class="btn w" type="submit">הוספה לארוחה</button></form></details>`+rcBox());
   rcList();rcRes();
 }
 function openPicker(m){S.pmeal=m;MO[S.day+m]=true;$('pq').value='';$('ov').hidden=false;picker();$('pq').focus()}
@@ -2208,6 +2213,7 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.id==='pq')picker();
   else if(t.id==='rcq')rcRes();
   else if(t.id==='rcn')RC.n=t.value;
+  else if(t.id==='rcnote')RC.note=t.value;
   else if(t.id==='rcs'){RC.s=Math.max(1,Math.round(+t.value||1));rcList()}
 });
 document.addEventListener('submit',async e=>{e.preventDefault();
@@ -2218,7 +2224,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();
     const x={id:'u'+Date.now(),n:$('mcn').value.trim(),a:g?'100 גרם':($('mca').value.trim()||'יחידה'),k:0,p:v('mcp'),c:v('mcc'),f:v('mcf2'),w:g?100:(v('mcw')||0),base:g};if(MBC){if(MBC.bc)x.bc=MBC.bc;if(MBC.img)x.img=MBC.img}MBC=null;
     if(!x.n)return;D.custom.push(x);customDirty=true;save();MYO=false;$('q').value='';S.top='שלי';S.cat='הכול';S.sort='';bank();flash('msg3',`${x.n} נשמר בבנק שלך ✓`)}
   else if(e.target.id==='cf'){const v=id=>Math.max(0,parseFloat($(id).value)||0);
-    const x={id:'u'+Date.now(),n:$('cn').value.trim(),a:$('ca').value.trim(),k:0,p:v('cp'),c:v('cc'),f:v('cfat'),w:v('cw')||0,base:false};
+    const x={id:'u'+Date.now(),n:$('cn').value.trim(),a:$('ca').value.trim()||'מנה',k:0,p:v('cp'),c:v('cc'),f:v('cfat'),w:v('cw')||0,base:false};const nt=$('cnt').value.trim().slice(0,300);if(nt)x.note=nt;if($('conce').checked){x.del=1;x.once=1}const used=JSON.stringify(D.days);D.custom=D.custom.filter(c=>!c.once||used.includes('"'+c.id+'"'));
     if(!x.n)return;D.custom.push(x);customDirty=true;addFood(x.id,S.pmeal);$('pq').value='';picker()}
   else if(e.target.id==='aimform'){const i=TK.i,btn=e.target.querySelector('button');btn.disabled=true;
     try{TR[i].aim=await run('saveAim',BOOT.key,TR[i].code,{g:$('aimv').value,r:$('aimr').value});flash('aimm'+i,TR[i].aim.g||TR[i].aim.r?'המטרה נשמרה':'המטרה נמחקה');
