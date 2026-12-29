@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="hv-ver" content="1798462676">
+<meta name="hv-ver" content="1798533771">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -100,6 +100,14 @@ select{font:16px Assistant,sans-serif;min-height:44px;padding:6px 10px;border-ra
 .chips button{font:600 15px Assistant,sans-serif;min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .sx{background:var(--soft);border-radius:12px;padding:8px 12px 12px;margin:-2px 0 10px;display:grid;gap:6px}.sx p{margin:2px 0;font-weight:700;font-size:15px}.sxr{display:flex;justify-content:space-between;align-items:center;gap:10px}.sxn{display:flex;flex-direction:column}.sxn small{color:var(--mute);font-size:13px}.sxq{display:flex;align-items:center;gap:6px}.sxq button{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 20px Rubik,sans-serif;cursor:pointer}.sxq output{min-width:28px;text-align:center;font:700 18px Rubik,sans-serif}.sxt{font-weight:700;color:var(--p);font-size:14px}.sxa{justify-self:start}
 .enote{font-size:13px;color:var(--mute);margin:2px 0;white-space:pre-wrap}.rcb textarea,#cf textarea{font:16px Assistant,sans-serif;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}#cf .chk{flex-direction:row;align-items:center;gap:8px;display:flex;font-weight:600}#cf .chk input{width:22px;height:22px;min-height:0}
+.cards{grid-template-columns:1fr;gap:8px}.tc{padding:12px 14px;gap:6px;border-radius:14px}.tc.open{box-shadow:0 4px 16px rgba(20,30,60,.08)}
+.tco{align-items:center!important;flex-wrap:nowrap!important;gap:12px!important}.tdot{width:12px;height:12px;border-radius:50%;flex:none;background:var(--mute)}.tdot.ok,.tdot.fr{background:var(--ok)}.tdot.bad{background:#c62a3f}.tdot.nl{background:#e0b100}
+.tcm2{flex:1;min-width:0;display:grid;gap:4px}.tcr1{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.tch .tcn{font-size:17px!important}.tch .tca{font-size:13px!important}
+.kbar{display:block;height:7px;border-radius:4px;background:var(--line);overflow:hidden}.kbar i{display:block;height:100%;border-radius:4px;background:var(--deep)}
+.tcs2{font-size:13.5px;color:var(--mute)}.sst2{font-weight:700}.sst2.bad{color:#c62a3f}.sst2.ok,.sst2.fr{color:var(--ok)}.sst2.nl{color:#8a6d00}.tflag{font-size:12px;font-weight:700;background:color-mix(in srgb,#e0b100 18%,transparent);color:#7a5c00;border-radius:999px;padding:1px 8px;white-space:nowrap}
+.tcb[hidden]{display:none!important}.tcb{border-top:1px solid var(--line);padding-top:10px;margin-top:4px}.tcb2{display:grid;gap:8px}
+.tmore{display:contents}.tmore>summary{list-style:none;cursor:pointer}.tmore>summary::-webkit-details-marker{display:none}.tmore[open]>summary{background:var(--soft)}.tmore>.btns{flex-basis:100%;margin-top:4px}
+#cflt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}#cflt .chips{margin:0}#cflt button b{margin-inline-start:2px}#cq{flex:1 1 200px}
 .rcb{margin-top:12px;background:var(--soft);border-radius:12px;padding:10px 14px}.rcb summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center}.rcb label{display:flex;flex-direction:column;gap:4px;margin:8px 0;font-weight:600}.rcb input{flex:none;max-width:none;font:16px Assistant,sans-serif;min-height:44px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink)}.rcb .it{background:var(--card);border-radius:10px;margin-top:6px}.rch{font-weight:700;margin:10px 0 4px}.rcr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}.rcr small{color:var(--mute)}.rct{margin:8px 0;font-size:14px;color:var(--p);font-weight:600;line-height:1.6}
 .bld{background:var(--soft);border-radius:16px;padding:18px;margin-bottom:18px;display:grid;gap:8px;max-width:640px}
 .bld p{margin:6px 0 0;font-weight:700}
@@ -543,7 +551,7 @@ details.trc>summary:focus-visible{outline:3px solid var(--deep);outline-offset:3
 <p class="note" id="cnote"></p>
 <div id="sumt"></div>
 </section>
-<div id="dell"></div><div id="nfl"></div><div class="cards" id="cards"></div>
+<div id="dell"></div><div id="nfl"></div><div id="cflt"></div><div class="cards" id="cards"></div>
 <div id="hidl"></div>
 <p class="note">כל מתאמן מקבל קישור אישי. הוא נכנס בלי סיסמה ובלי חשבון. כל הנתונים נשמרים גם בגיליון Google שלך, בלשוניות "מתאמנים" ו"יומן".</p>
 </div></div>
@@ -1881,7 +1889,7 @@ function summary(){
     return `<article class="sr ${st}"><div class="srh"><button class="nm" data-sview="${i}">${esc(t.name)}</button><span class="sst ${st}">${lbl}</span>${g&&g.lbl?`<small class="dt">${esc(g.lbl)}</small>`:''}<small class="sla">${last}</small></div>
 ${J.why&&!J.free?`<p class="why${J.met?' okw':''}">${esc(J.why)}</p>`:''}${vals}${ml}
 <details class="srf" data-eat="${i}"${EATO.has(t.code+'|'+ks[0]+ks.length)?' open':''}><summary>🍽️ מה ${wk?'אכל השבוע':'אכל'}<span class="chev" aria-hidden="true">▾</span></summary><div class="eat" id="eat${i}"><p class="none">טוען…</p></div></details></article>`}).join('');
-  $('sumt').innerHTML=TR.some(t=>!t.hid)?`<p class="scount"><span class="ok">✅ עמדו: <b>${cnt.y}</b></span><span class="bad">❌ לא עמדו: <b>${cnt.n}</b></span>${cnt.f?`<span>🎉 חופשי: <b>${cnt.f}</b></span>`:''}</p>`:'<p class="none">עוד אין מתאמנים</p>';
+  $('sumt').innerHTML=TR.some(t=>!t.hid)?'':'<p class="none">עוד אין מתאמנים</p>';
   document.querySelectorAll('#cards details.srf[open]').forEach(d=>eatLoad(d));
 }
 /* "מה אכל": נטען מהשרת רק כשפותחים, ונשמר לכמה דקות */
@@ -1946,29 +1954,40 @@ function wcard(t){const today=dk(new Date()),ks=Object.keys(t.days||{}).filter(k
 /* כרטיסי מתאמנים: סגורים כברירת מחדל, ונזכרים מה פתוח */
 let COPEN=new Set();try{COPEN=new Set(JSON.parse(localStorage.getItem('hvOpen')||'[]'))}catch(e){}
 const copenSave=()=>{try{localStorage.setItem('hvOpen',JSON.stringify([...COPEN]))}catch(e){}};
+/* סינון וחיפוש ברשימת המתאמנים */
+let CF='all',CQ='';
+const cfOk=(t,js)=>(CF==='all'||CF===js||(CF==='ok'&&js==='fr'))&&(!CQ||t.name.includes(CQ));
+function cfBar(vis){const el=$('cflt');if(!el)return;const ks=cKeys(),c={all:vis.length,bad:0,nl:0,ok:0};
+  vis.forEach(t=>{const J=judge(t,ks),js=J.free?'ok':J.met?'ok':!J.n&&!J.menu?'nl':'bad';c[js]++});
+  const ch=(k,l)=>`<button type="button" data-cf="${k}" aria-pressed="${CF===k}">${l} <b>${c[k]}</b></button>`;
+  if(!el.dataset.b){el.dataset.b=1;el.innerHTML=`<div class="chips cfc"></div>${vis.length>5?'<input type="search" id="cq" placeholder="🔍 חיפוש מתאמן…" aria-label="חיפוש מתאמן">':''}`}
+  el.querySelector('.cfc').innerHTML=ch('all','הכול')+ch('bad','❌ לא עמדו')+ch('nl','⏳ לא רשמו')+ch('ok','✅ עמדו');
+  if(vis.length>5&&!$('cq')){el.insertAdjacentHTML('beforeend','<input type="search" id="cq" placeholder="🔍 חיפוש מתאמן…" aria-label="חיפוש מתאמן">')}}
 function cards(){nfl();const dl=BOOT.dels||[];$('dell').innerHTML=dl.length?`<p class="dell">🗑️ מחקו את הנתונים שלהם מהאפליקציה: ${dl.map(x=>`<b>${esc(x.n)}</b> (${shortD(x.d)})`).join(', ')}</p>`:'';if(!TR.length&&$('addd'))$('addd').open=true;
   const today=dk(new Date());
   const vis=TR.filter(t=>!t.hid),hid=TR.map((t,i)=>[t,i]).filter(([t])=>t.hid);
-  $('cards').innerHTML=vis.length?TR.map((t,i)=>{if(t.hid)return '';const g0=t.goals,g=gD(g0,today),d=t.days[today]||{k:0,p:0,c:0,f:0};
+  cfBar(vis);const ORD={bad:0,nl:1,ok:2,fr:3},stOf=t=>{const J=judge(t,cKeys());return J.free?'fr':J.met?'ok':!J.n&&!J.menu?'nl':'bad'};
+  const order=TR.map((t,i)=>[t,i]).filter(([t])=>!t.hid).map(([t,i])=>[t,i,ORD[stOf(t)]]).sort((a,b)=>a[2]-b[2]||a[1]-b[1]).map(x=>x[1]);
+  const html=order.map(i=>{const t=TR[i];const g0=t.goals,g=gD(g0,today),d=t.days[today]||{k:0,p:0,c:0,f:0};
     const last=Object.values(t.days).map(x=>x.u).filter(Boolean).sort().pop();
     const wk=[...Array(7)].map((_,j)=>t.days[shift(today,-j)]).filter(x=>x&&x.k>0),avg=wk.length?wk.reduce((a,x)=>a+x.k,0)/wk.length:0;
     const bar=(k,l)=>{const a=rg(g,k),v=d[k];return `<div class="mac"><span>${l}</span>${rbar(v,a)}<b>${k==='k'?fmt(v):r1(v)}${a[0]?' / '+rtx(a,k):''}</b></div>`};
-    const op=COPEN.has(t.code),kg=rg(g,'k'),ks=cKeys(),wkm=CS.mode==='week',J=judge(t,ks),js=J.free?'fr':J.met?'ok':!J.n&&!J.menu?'nl':'bad',jl=J.free?(wkm?'🎉 חופשי כל השבוע':'🎉 יום חופשי'):J.met?(wkm?'✅ עמד בסך השבועי':'✅ עמד בטווח'):js==='nl'?'⏳ לא רשם':(wkm?'❌ לא עמד בסך השבועי':'❌ לא עמד בטווח'),dl=wkm?'השבוע':CS.day===today?'היום':pd(CS.day).toLocaleDateString('he-IL',{weekday:'long'}),mt=J.free?'':mealTxt(t,ks),nt=J.free?'':menuTxt(t,ks);
-    return `<article class="tc st-${js}${op?' open':''}" id="tc${i}"><h3 class="tch"><button type="button" class="tco" data-tco="${i}" aria-expanded="${op}" aria-controls="tcb${i}"><span class="tcn">${esc(t.name)}</span><span class="sst ${js}">${jl}</span><span class="tca">${ago(last)}</span><span class="chev" aria-hidden="true">▾</span></button></h3>
-    <div class="tcj">${J.why&&!J.free&&js!=='nl'?`<p class="tcs tcw${J.met?' okw':''}">${esc(J.why)}</p>`:''}${J.n&&!J.free?`<div class="srv">${[['k','קלוריות'],['p','חלבון'],['c','פחמימה'],['f','שומן']].map(([z,l])=>{const a=J.a[z],v=J.v[z],cl=!a[0]?'':inG(v,a)?'ok':v<a[0]?'lo':'hi',f=x=>z==='k'?fmt(x):r1(x),lf=a[0]&&v<a[0]?a[0]-v:0;return `<span class="sv ${cl}"><span class="l">${l}</span><b>${f(v)}</b>${a[0]?`<small>/ ${rtx(a,z)}</small>`:''}${cl==='ok'?'<i>✓</i>':lf?`<small class="lf">${!wkm&&CS.day===today?'נשאר':'חסר'} ${f(lf)}</small>`:''}</span>`}).join('')}</div>`:''}
+    const ks=cKeys(),wkm=CS.mode==='week',J=judge(t,ks),js=J.free?'fr':J.met?'ok':!J.n&&!J.menu?'nl':'bad';if(!cfOk(t,js))return '';const op=COPEN.has(t.code),kg=rg(g,'k'),wc=wcard(t),ovc=ovcard(t,i),ovp=ovc.includes('class="ovc"'),wm=/wmiss|היום יום שקילה/.test(wc),jl=J.free?(wkm?'🎉 חופשי כל השבוע':'🎉 יום חופשי'):J.met?(wkm?'✅ עמד בסך השבועי':'✅ עמד בטווח'):js==='nl'?'⏳ לא רשם':(wkm?'❌ לא עמד בסך השבועי':'❌ לא עמד בטווח'),dl=wkm?'השבוע':CS.day===today?'היום':pd(CS.day).toLocaleDateString('he-IL',{weekday:'long'}),mt=J.free?'':mealTxt(t,ks),nt=J.free?'':menuTxt(t,ks);
+    return `<article class="tc st-${js}${op?' open':''}" id="tc${i}"><h3 class="tch"><button type="button" class="tco" data-tco="${i}" aria-expanded="${op}" aria-controls="tcb${i}"><span class="tdot ${js}" aria-hidden="true"></span><span class="tcm2"><span class="tcr1"><span class="tcn">${esc(t.name)}</span><span class="tca">${ago(last)}</span></span>${J.n&&!J.free&&J.a.k[0]?`<span class="kbar ${js}"><i style="width:${Math.min(100,Math.round(J.v.k/J.a.k[0]*100))}%"></i></span>`:''}<span class="tcs2">${J.n&&!J.free?`${fmt(J.v.k)}${J.a.k[0]?' / '+fmt(J.a.k[0]):''} קל׳ · `:''}<span class="sst2 ${js}">${js==='bad'&&J.why?esc(J.why.split(' · ')[0]):jl}</span>${ovp?' <span class="tflag">⚠️ חריגה</span>':''}${wm?' <span class="tflag">⚖️ שקילה</span>':''}</span></span><span class="chev" aria-hidden="true">▾</span></button></h3>
+    <div class="tcb" id="tcb${i}"${op?'':' hidden'}><div class="tcj">${J.why&&!J.free&&js!=='nl'?`<p class="tcs tcw${J.met?' okw':''}">${esc(J.why)}</p>`:''}${J.n&&!J.free?`<div class="srv">${[['k','קלוריות'],['p','חלבון'],['c','פחמימה'],['f','שומן']].map(([z,l])=>{const a=J.a[z],v=J.v[z],cl=!a[0]?'':inG(v,a)?'ok':v<a[0]?'lo':'hi',f=x=>z==='k'?fmt(x):r1(x),lf=a[0]&&v<a[0]?a[0]-v:0;return `<span class="sv ${cl}"><span class="l">${l}</span><b>${f(v)}</b>${a[0]?`<small>/ ${rtx(a,z)}</small>`:''}${cl==='ok'?'<i>✓</i>':lf?`<small class="lf">${!wkm&&CS.day===today?'נשאר':'חסר'} ${f(lf)}</small>`:''}</span>`}).join('')}</div>`:''}
     ${mt?`<p class="tcs tcl">${esc(dl)} · ${esc(mt).replace(/ \| /g,'<br>')}${nt?'<br>'+esc(nt).replace(/ \| /g,'<br>'):''}</p>`:''}
     ${J.free?'':`<details class="srf" data-eat="${i}"${EATO.has(t.code+'|'+ks[0]+ks.length)?' open':''}><summary>🍽️ מה ${wkm?'אכל השבוע':'אכל'}<span class="chev" aria-hidden="true">▾</span></summary><div class="eat" id="eat${i}"><p class="none">טוען…</p></div></details>`}</div>
-    ${wcard(t)}${ovcard(t,i)}<div class="tcb" id="tcb${i}"${op?'':' hidden'}>
-    ${t.aim&&t.aim.g?`<p class="tcs aimc">🎯 ${esc(t.aim.g)}</p>`:''}<p class="tcs">היום${g.lbl?' · <b>'+esc(g.lbl)+'</b>':''} · ${mealTxt(t,[today])}${menuTxt(t,[today])?' · '+menuTxt(t,[today]):''}</p>${bar('k','קלוריות')}${bar('p','חלבון')}${bar('c','פחמימה')}${bar('f','שומן')}
+    ${wc}${ovc}<div class="tcb2">
+    ${t.aim&&t.aim.g?`<p class="tcs aimc">🎯 ${esc(t.aim.g)}</p>`:''}${!wkm&&CS.day===today?'':`<p class="tcs">היום${g.lbl?' · <b>'+esc(g.lbl)+'</b>':''} · ${mealTxt(t,[today])}${menuTxt(t,[today])?' · '+menuTxt(t,[today]):''}</p>${bar('k','קלוריות')}${bar('p','חלבון')}${bar('c','פחמימה')}${bar('f','שומן')}`}
     <p class="tcs">ממוצע ${wk.length} ימים אחרונים עם רישום: <b>${wk.length?fmt(avg)+' קלוריות':'אין'}</b></p>
-    <div class="btns"><button class="btn" data-view="${i}">ליומן</button><button class="btn ghost" data-goals="${i}">יעדים</button><button class="btn ghost" data-menu="${i}">תפריט${t.hm?' ✓':''}</button><button class="btn ghost" data-wd="${i}">ימי שקילה${(t.wd||[]).length?' ✓':''}</button><button class="btn ghost" data-trk="${i}">מעקב בלוקים${t.tn?' ('+t.tn+')':''}</button><button class="btn ghost" data-cyc="${i}">מחזוריות וימים חופשיים${g0.cyc?' ✓':''}</button><button class="btn ghost" data-link="${i}">קישור למתאמן</button><button class="btn ghost" data-hide="${i}">🙈 הסתרה</button><button class="btn ghost del" data-del="${i}">מחיקה</button></div>
+    <div class="btns"><button class="btn" data-view="${i}">ליומן</button><button class="btn ghost" data-goals="${i}">יעדים</button><button class="btn ghost" data-menu="${i}">תפריט${t.hm?' ✓':''}</button><details class="tmore"><summary class="btn ghost">⚙️ עוד</summary><div class="btns"><button class="btn ghost" data-wd="${i}">ימי שקילה${(t.wd||[]).length?' ✓':''}</button><button class="btn ghost" data-trk="${i}">מעקב בלוקים${t.tn?' ('+t.tn+')':''}</button><button class="btn ghost" data-cyc="${i}">מחזוריות וימים חופשיים${g0.cyc?' ✓':''}</button><button class="btn ghost" data-link="${i}">קישור למתאמן</button><button class="btn ghost" data-hide="${i}">🙈 הסתרה</button><button class="btn ghost del" data-del="${i}">מחיקה</button></div></details></div>
     <div class="ed" id="ed${i}" hidden>${[['p','חלבון'],['c','פחמימה'],['f','שומן']].map(([k,l])=>`<span class="gi rgi"><span>${l}</span><input type="number" min="0" id="e${k}${i}" value="${g0[k]}" aria-label="${l} מ-"><em>עד</em><input type="number" min="0" id="e${k}x${i}" value="${+g0[k+'x']>+g0[k]?g0[k+'x']:''}" placeholder="—" aria-label="${l} עד"></span>`).join('')}<button class="btn" data-sg="${i}">שמירה</button>${g0.cyc&&g0.cyc.m!=='o'?'<p class="rnote">למתאמן הזה מוגדרת מחזוריות פחמימות, והיא קובעת את היעדים שלו. היעדים כאן משמשים רק כשהמחזוריות כבויה.</p>':''}</div>
     <div class="cyc" id="cy${i}" hidden></div>
     <div class="mned" id="mn${i}" hidden></div>
     <div class="mned" id="tk${i}" hidden></div>
     <div class="wded" id="wd${i}" hidden><p class="rnote">⚖️ באילו ימים ${esc(t.name)} נשקל? ביום הזה (וערב לפני) הוא יקבל תזכורת.</p><div class="wdrow"><div class="wdays" role="group" aria-label="ימי שקילה">${WDN.map((n,j)=>`<label class="wdb" title="יום ${n}"><input type="checkbox" value="${j}"${(t.wd||[]).includes(j)?' checked':''}><span>${WDS[j]}</span></label>`).join('')}</div><button class="btn" data-wdsave="${i}">שמירה</button><span class="msg" id="wdm${i}" role="status"></span></div></div>
     <div class="ed" id="lk${i}" hidden><input readonly id="li${i}" value="${esc(BOOT.url+'?u='+t.code)}" aria-label="קישור אישי"><button class="btn" data-cp="${i}">העתקה</button></div>
-    </div><span class="msg" id="cm${i}" role="status"></span></article>`}).join(''):`<p class="empty">${TR.length?'כל המתאמנים מוסתרים.':'עוד אין מתאמנים. הוסיפו את הראשון בטופס למעלה.'}</p>`;
+    </div></div><span class="msg" id="cm${i}" role="status"></span></article>`}).join('');$('cards').innerHTML=vis.length?(html||'<p class="empty">אין מתאמנים שמתאימים לסינון.</p>'):`<p class="empty">${TR.length?'כל המתאמנים מוסתרים.':'עוד אין מתאמנים. הוסיפו את הראשון בטופס למעלה.'}</p>`;
   $('hidl').innerHTML=hid.length?`<details class="hidl"${HO?' open':''}><summary>🙈 מוסתרים (${hid.length}) · משתמשים באתר, אבל לא מופיעים בסיכום</summary>${hid.map(([t,i])=>`<div class="hr"><b>${esc(t.name)}</b><span class="msg" id="hm${i}" role="status"></span><button class="btn ghost" data-hcp="${i}">העתקת קישור</button><button class="btn ghost" data-view="${i}">ליומן</button><button class="btn" data-unhide="${i}">החזרה למעקב</button><button class="btn ghost del" data-del="${i}">מחיקה</button></div>`).join('')}</details>`:'';
   summary();
 }
@@ -2105,6 +2124,7 @@ document.addEventListener('click',async e=>{if(e.target.matches&&e.target.matche
   else if(d.menu){const i=+d.menu,el=$('mn'+i);if(!el.hidden){el.hidden=true;ME=null;return}
     document.querySelectorAll('.mned').forEach(x=>x.hidden=true);b.disabled=true;
     try{const t=await run('coachTrainee',BOOT.key,TR[i].code);ME={i,all:meNorm(t.menu),vi:0,custom:t.custom||[],mh:(t.mh||[]).slice().reverse()};el.hidden=false;meRender()}catch(err){flash('cm'+i,'שגיאה בטעינה')}b.disabled=false}
+  else if(d.cf){CF=d.cf;cards()}
   else if(d.tco!==undefined){const i=+d.tco,t=TR[i],el=$('tc'+i),op=!COPEN.has(t.code);if(op)COPEN.add(t.code);else COPEN.delete(t.code);copenSave();
     el.classList.toggle('open',op);b.setAttribute('aria-expanded',op);$('tcb'+i).hidden=!op;const m=el.querySelector('.tcm');if(m)m.hidden=op;if(op)el.scrollIntoView({block:'nearest',behavior:'smooth'})}
   else if(d.mev!==undefined&&ME){ME.vi=+d.mev;meRender()}
@@ -2211,6 +2231,7 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.cyt||t.dataset.cyd||t.dataset.cyw||t.dataset.cyf||t.dataset.cyh)cyInput(t);
   else if(t.id==='q')bank();
   else if(t.id==='pq')picker();
+  else if(t.id==='cq'){CQ=t.value.trim();cards()}
   else if(t.id==='rcq')rcRes();
   else if(t.id==='rcn')RC.n=t.value;
   else if(t.id==='rcnote')RC.note=t.value;
