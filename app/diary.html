@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="hv-ver" content="1798790960">
+<meta name="hv-ver" content="1798791652">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2507,8 +2507,8 @@ function cards(){nfl();const dl=BOOT.dels||[];$('dell').innerHTML=dl.length?`<p 
 /* עורך מחזוריות פחמימות (רק במסך המאמן) */
 const CY={};const M3=[['p','חלבון'],['c','פחמימה'],['f','שומן']];
 const base6=g=>({p:+g.p||0,px:+g.px||0,c:+g.c||0,cx:+g.cx||0,f:+g.f||0,fx:+g.fx||0});
-/* במחזוריות: היעדים הכלליים = הממוצע של ימי השבוע (בלי ימים חופשיים לגמרי) */
-const cAvg=g=>{if(!g.cyc||g.cyc.m==='o')return base6(g);const t0=dk(new Date()),L=[...Array(7)].map((_,j)=>gD(g,shift(t0,j))).filter(x=>x&&!x.free);if(!L.length)return base6(g);
+/* במחזוריות: היעדים הכלליים = הממוצע של ימי המחזוריות הרגילים (בלי ימים חופשיים וחצי חופשיים) */
+const cAvg=g=>{if(!g.cyc||g.cyc.m==='o')return base6(g);const t0=dk(new Date()),L=[...Array(7)].map((_,j)=>gD(g,shift(t0,j))).filter(x=>x&&x!==g&&!x.free&&!x.half);if(!L.length)return base6(g);
   const o={};for(const z of 'pcf'){const a=L.map(x=>rg(x,z)),lo=Math.round(a.reduce((s,x)=>s+x[0],0)/a.length),hi=Math.round(a.reduce((s,x)=>s+x[1],0)/a.length);o[z]=lo;o[z+'x']=hi>lo?hi:0}return o};
 function cyInit(i){const g=TR[i].goals,c=g.cyc?JSON.parse(JSON.stringify(g.cyc)):null,b=base6(g);
   CY[i]={m:c&&c.m!=='o'?c.m:'off',types:c&&c.m==='t'?c.types:[{n:'גבוה',...b,c:Math.round(b.c*1.3),cx:b.cx?Math.round(b.cx*1.3):0},{n:'נמוך',...b,c:Math.round(b.c*0.6),cx:b.cx?Math.round(b.cx*0.6):0}],
