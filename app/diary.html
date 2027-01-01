@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="hv-ver" content="1798555151">
+<meta name="hv-ver" content="1798790960">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -2507,6 +2507,9 @@ function cards(){nfl();const dl=BOOT.dels||[];$('dell').innerHTML=dl.length?`<p 
 /* עורך מחזוריות פחמימות (רק במסך המאמן) */
 const CY={};const M3=[['p','חלבון'],['c','פחמימה'],['f','שומן']];
 const base6=g=>({p:+g.p||0,px:+g.px||0,c:+g.c||0,cx:+g.cx||0,f:+g.f||0,fx:+g.fx||0});
+/* במחזוריות: היעדים הכלליים = הממוצע של ימי השבוע (בלי ימים חופשיים לגמרי) */
+const cAvg=g=>{if(!g.cyc||g.cyc.m==='o')return base6(g);const t0=dk(new Date()),L=[...Array(7)].map((_,j)=>gD(g,shift(t0,j))).filter(x=>x&&!x.free);if(!L.length)return base6(g);
+  const o={};for(const z of 'pcf'){const a=L.map(x=>rg(x,z)),lo=Math.round(a.reduce((s,x)=>s+x[0],0)/a.length),hi=Math.round(a.reduce((s,x)=>s+x[1],0)/a.length);o[z]=lo;o[z+'x']=hi>lo?hi:0}return o};
 function cyInit(i){const g=TR[i].goals,c=g.cyc?JSON.parse(JSON.stringify(g.cyc)):null,b=base6(g);
   CY[i]={m:c&&c.m!=='o'?c.m:'off',types:c&&c.m==='t'?c.types:[{n:'גבוה',...b,c:Math.round(b.c*1.3),cx:b.cx?Math.round(b.cx*1.3):0},{n:'נמוך',...b,c:Math.round(b.c*0.6),cx:b.cx?Math.round(b.cx*0.6):0}],
     wk:c&&c.m==='t'?c.wk:[0,1,0,1,0,1,1],days:c&&c.m==='d'?c.days:WD.map(()=>({...b})),fr:WD.map((_,w)=>({t:0,...((c&&c.fr&&c.fr[w])||{})}))}}
@@ -2704,7 +2707,8 @@ document.addEventListener('click',async e=>{if(e.target.matches&&e.target.matche
   else if(d.cys){const i=+d.cys,c=CY[i];if(c.m==='t'&&c.types.some(t=>!String(t.n).trim())){flash('cym'+i,'חסר שם לאחד מסוגי הימים');return}
     const fr=c.fr.some(f=>+f.t)?c.fr.map(f=>+f.t===2?f:{t:+f.t}):null;
     let cyc=c.m==='t'?{m:'t',types:c.types,wk:c.wk}:c.m==='d'?{m:'d',days:c.days}:fr?{m:'o'}:null;if(cyc&&fr)cyc.fr=fr;b.disabled=true;
-    try{TR=await run('setGoals',BOOT.key,TR[i].code,{...base6(TR[i].goals),cyc});cards();flash('cm'+i,cyc?'נשמר':'כובה. יעד אחד לכל השבוע')}catch(err){b.disabled=false;flash('cym'+i,'לא נשמר: '+err.message)}}
+    const nb=cyc?cAvg({...base6(TR[i].goals),cyc}):base6(TR[i].goals);
+    try{TR=await run('setGoals',BOOT.key,TR[i].code,{...nb,cyc});cards();flash('cm'+i,cyc?(cyc.m!=='o'?`נשמר. היעדים הכלליים עודכנו לממוצע השבועי: חלבון ${nb.p}, פחמימה ${nb.c}, שומן ${nb.f}`:'נשמר'):'כובה. יעד אחד לכל השבוע')}catch(err){b.disabled=false;flash('cym'+i,'לא נשמר: '+err.message)}}
   else if(d.del){const i=+d.del,t=TR[i];if(!confirm(`למחוק את ${t.name}?\n\nהוא ייעלם מהרשימה ומהסיכום, והקישור האישי שלו יפסיק לעבוד. אי אפשר לבטל.`))return;b.disabled=true;
     try{TR=await run('deleteTrainee',BOOT.key,t.code);cards();flash('amsg',t.name+' נמחק')}catch(err){b.disabled=false;flash('cm'+i,'לא נמחק: '+err.message)}}
   else if(d.trk){const i=+d.trk,el=$('tk'+i);if(!el.hidden){el.hidden=true;TK=null;return}
@@ -2798,7 +2802,10 @@ if(BOOT.mode==='coach'||BOOT.mode==='trainee'){const tb=$('hvtb');let fr=null;tb
     fr=document.createElement('iframe');fr.id='hvtf';fr.title='אימונים';
     fr.srcdoc='<!DOCTYPE html><html lang="he" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Heebo:wght@200;300;400;500;700;800&display=swap" rel="stylesheet"></head><body>'+$('hvtrain').innerHTML+'</body></html>';
     document.body.appendChild(fr)}}
-if(BOOT.mode==='coach'){TR=BOOT.trainees;FD=BOOT.foods||FD;D.shared=FD.shared;$('coach').hidden=false;cards()}
+if(BOOT.mode==='coach'){TR=BOOT.trainees;FD=BOOT.foods||FD;D.shared=FD.shared;$('coach').hidden=false;cards();
+  /* מתאמנים עם מחזוריות שהיעדים הכלליים שלהם לא תואמים לממוצע: מעדכנים פעם אחת */
+  (async()=>{for(const t of TR.slice()){const g=t.goals;if(!g||!g.cyc||g.cyc.m==='o')continue;const nb=cAvg(g),b=base6(g);if(JSON.stringify(nb)===JSON.stringify(b))continue;
+    try{TR=await run('setGoals',BOOT.key,t.code,{...nb,cyc:g.cyc});cards()}catch(e){}}})();}
 else if(BOOT.mode==='trainee')openDiary(BOOT,false);
 else{$('err').hidden=false;$('errmsg').textContent=BOOT.msg||'שגיאה'}
 /* אפליקציית הטלפון (Hovav Team): מספרים לה על ימי השקילה כדי שתשלח התראות */
