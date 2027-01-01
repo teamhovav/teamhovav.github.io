@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="hv-ver" content="1798802149">
+<meta name="hv-ver" content="1798802635">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -533,6 +533,13 @@ details.trc>summary:focus-visible{outline:3px solid var(--deep);outline-offset:3
 .phcv{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:8px}.phcv figure{margin:0;flex:0 0 150px}.phcv figcaption{font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
 .phe{display:flex!important;flex-direction:column;justify-content:center;gap:4px;background:color-mix(in srgb,var(--line) 35%,var(--bg))!important;border:1px dashed color-mix(in srgb,var(--mute) 60%,transparent)!important;color:var(--mute)!important}
 .phsil{width:46%;height:auto}.phplus{font-size:12px;font-weight:700;color:var(--deep)}.phe:hover .phplus{text-decoration:underline}
+/* אופציות לארוחה שלמה */
+.mopt{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0 10px}.mopt span{font-weight:700;color:var(--deep);font-size:15px}
+.mopt button{font:inherit;font-weight:700;font-size:15px;min-height:42px;padding:6px 14px;border-radius:999px;border:2px solid var(--deep);background:var(--card);color:var(--deep);cursor:pointer}
+.mopt button[aria-pressed=true]{background:var(--deep);color:#fff}.mopt button:disabled{opacity:.4;cursor:default}.mopt.ro{color:var(--mute);font-size:14px}
+.meot{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.meon{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}.meon input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;min-width:220px}
+.meoa{display:block;margin:2px 0 8px}
+.meot .mevb,.mevt .mevb{flex-shrink:0}.mevb.add{width:auto;height:auto;font:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:12px;border:2px dashed var(--line)}
 /* תזמון לפי אימון */
 .ttq{margin:0 0 10px}.ttq.ask{background:#ffffff1f;border:1px solid #ffffff55;border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
 .ttq.ask b{color:#fff;font-size:17px}.ttq span{display:flex;gap:8px;flex-wrap:wrap}
@@ -1795,6 +1802,8 @@ function ttBox(g){if(!isTT(D.goals)||RO)return '';g=g||gD(D.goals,S.day);if(g.fr
    :`<button type="button" class="ttc" data-tt="${1-v}">החלפה ל${v===0?'יום מנוחה':'יום אימון'}</button>`}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tt]');if(!b||RO)return;const k=S.day;
   D.days[k]=D.days[k]||{b:[],l:[],d:[],s:[]};D.days[k].tt=+b.dataset.tt;save(k);renderDay()});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mop]');if(!b||RO||b.disabled)return;const [m,j]=b.dataset.mop.split(':'),dd=eday(S.day);
+  if(((dd.mn||{})[m]||{}).s)return;(dd.mo??={})[m]=+j;if(!+j)delete dd.mo[m];for(const z of ['rp','cap'])if(dd[z])for(const q of Object.keys(dd[z]))if(q.startsWith(m+':'))delete dd[z][q];save();renderMenu()});
 /* ---- היומן ---- */
 function head(){
   const d=pd(S.day),today=dk(new Date());
@@ -2106,6 +2115,11 @@ const itTxt=it=>(it||[]).map(a=>{const x=food(a.id);return x?`${x.n} ${mAmt(x,a.
 const WDS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳','🏋️ יום אימון','😴 יום מנוחה'];
 const menuVar=(mn,wd,tt)=>mn&&mn.v===2?((tt===0||tt===1?mn.L.find(v=>v.d.includes(7+tt)):null)||mn.L.find(v=>v.d.includes(wd))||mn.L[0]):null;
 function menuFor(mn,wd,tt){if(!mn)return null;if(mn.v!==2)return mn;const v=menuVar(mn,wd,tt);return v?v.m:null}
+/* אופציות לארוחה שלמה: המאמן נותן כמה ארוחות חלופיות, והמתאמן בוחר אחת (נשמר ביום: mo) */
+function mOpt(mn,k){if(!mn)return mn;const ch=(D.days[k]||{}).mo||{},o={};
+  for(const m in mn){const x=mn[m];if(x&&x.A&&x.A.length){const j=Math.min(Math.max(0,+ch[m]||0),x.A.length),src=j?x.A[j-1]:x;o[m]={o:src.o||[],t:src.t||'',_n:x.A.length+1,_i:j,_nm:[x.n||'',...x.A.map(a=>a.n||'')]}}else o[m]=x}
+  return o}
+const optNm=(x,j)=>(x._nm&&x._nm[j])||'אופציה '+(j+1);
 const dTT=k=>{if(!isTT(D.goals))return null;const v=ttOf(D.goals,k);return v==null?1:v};
 const mvName=(v,i)=>v.n||('תפריט '+(i+1));
 const mvDays=v=>v.d.length?'ימי '+v.d.map(d=>WDS[d]).join(' '):'';
@@ -2126,7 +2140,8 @@ function renderMenu(){setTimeout(cutModal,0);
     if(!on)mark='<div class="empty frd">🎉 חופשי · לא צריך לסמן</div>';
     else if(RO)mark=`<div class="mst2b ${s}">${s?MK[s]+(s==='v'&&mk[m].t&&!k.it?': '+esc(mk[m].t):''):'עוד לא סומן'}</div>`+ate;
     else mark=`<div class="mks" role="group" aria-label="מה אכלת ב${l}?">${['y','v','n'].map(v=>`<button type="button" data-mk="${m}:${v}" aria-pressed="${s===v}">${v==='y'?'✓ ':''}${v==='v'?'🔄 להחליף / סטיתי':MK[v]}</button>`).join('')}</div>${ate}${SWO===m?swPanel(m):''}${s==='v'&&!k.it&&SWO!==m?`<textarea class="mnt" data-mnt="${m}" placeholder="מה אכלת במקום? (למשל: פיצה, 2 משולשים)" aria-label="מה אכלת במקום">${esc(mk[m].t||'')}</textarea>`:''}`;
-    return `<div class="meal"><div class="mh"><h3>${l}</h3><span>${(x.o||[]).length?tline(aTot(m)):''}</span></div>${defBox(m)}${rows}${xr}${x.t?`<div class="mtx">${esc(x.t)}</div>`:''}${mark}</div>`}).join('');
+    const op=x._n>1?(RO?`<div class="mopt ro">נבחרה: <b>${esc(optNm(x,x._i))}</b></div>`:`<div class="mopt" role="group" aria-label="איזו ארוחה?"><span>בוחרים ארוחה:</span>${[...Array(x._n)].map((_,j)=>`<button type="button" data-mop="${m}:${j}" aria-pressed="${x._i===j}"${s&&x._i!==j?' disabled':''}>${esc(optNm(x,j))}</button>`).join('')}</div>`):'';
+    return `<div class="meal"><div class="mh"><h3>${l}</h3><span>${(x.o||[]).length?tline(aTot(m)):''}</span></div>${op}${defBox(m)}${rows}${xr}${x.t?`<div class="mtx">${esc(x.t)}</div>`:''}${mark}</div>`}).join('');
 }
 function mode(m){S.mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-current',b.dataset.mode===m));
   const mn=m==='menu';$('v-menu').hidden=!mn;$('hero').hidden=mn;
@@ -2333,7 +2348,7 @@ const dayText=k=>{const t=tot(k),dd=day(k),g=gD(D.goals,k);let s=pd(k).toLocaleD
   return s+`\nסה״כ: ${Math.round(t.k)} קלוריות | חלבון ${r1(t.p)} ג׳ | פחמימה ${r1(t.c)} ג׳ | שומן ${r1(t.f)} ג׳`+(gk(g)?`\nיעד${g.lbl?' ('+g.lbl+')':''}: ${rtx(rg(g,'k'),'k')} קלוריות | חלבון ${rtx(rg(g,'p'))} ג׳ | פחמימה ${rtx(rg(g,'c'))} ג׳ | שומן ${rtx(rg(g,'f'))} ג׳`:'')};
 
 function openDiary(t,ro,day){
-  D={goals:t.goals,days:t.days||{},custom:t.custom||[],shared:t.shared||[],menuAll:t.menu||null,track:t.track||[],aim:t.aim||{g:'',r:''},wd:t.wd||[],sm:t.sm||[]};SMF=null;Object.defineProperty(D,'menu',{get:()=>menuFor(D.menuAll,pd(S.day).getDay(),dTT(S.day)),enumerable:true});CODE=t.code;RO=ro;S.day=day||dk(new Date());
+  D={goals:t.goals,days:t.days||{},custom:t.custom||[],shared:t.shared||[],menuAll:t.menu||null,track:t.track||[],aim:t.aim||{g:'',r:''},wd:t.wd||[],sm:t.sm||[]};SMF=null;Object.defineProperty(D,'menu',{get:()=>mOpt(menuFor(D.menuAll,pd(S.day).getDay(),dTT(S.day)),S.day),enumerable:true});CODE=t.code;RO=ro;S.day=day||dk(new Date());
   document.body.classList.toggle('ro',ro);
   $('dtitle').textContent=ro?'היומן של '+t.name:'שלום '+t.name;
   $('backc').hidden=!ro;$('sendp').hidden=ro;sync('');S.tab='day';
@@ -2423,7 +2438,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matche
   if(d.open){EATO.add(k);eatLoad(d)}else EATO.delete(k)},true);
 /* בונה את רשימת המאכלים של מתאמן: לפי ארוחות, עם כמויות וערכים. ביום תפריט: מה סימן, ומה אכל בפועל */
 function eatHtml(t,ks){const oD=D,oDay=S.day,oC=CODE,today=dk(new Date());
-  D={goals:t.goals,days:t.days||{},custom:t.custom||[],shared:t.shared||[],menuAll:t.menu||null,track:[],aim:{},wd:[]};Object.defineProperty(D,'menu',{get:()=>menuFor(D.menuAll,pd(S.day).getDay(),dTT(S.day)),enumerable:true});CODE=t.code;FC=null;
+  D={goals:t.goals,days:t.days||{},custom:t.custom||[],shared:t.shared||[],menuAll:t.menu||null,track:[],aim:{},wd:[]};Object.defineProperty(D,'menu',{get:()=>mOpt(menuFor(D.menuAll,pd(S.day).getDay(),dTT(S.day)),S.day),enumerable:true});CODE=t.code;FC=null;
   const line=(x,amt,q)=>`<li><span class="en">${esc(x.n)}</span><span class="ea">${esc(amt)}</span><span class="ek">${Math.round(x.k*q)} קל׳ · חלבון ${r1(x.p*q)}</span></li>`;
   const ent=e=>{const x=food(e.id);if(!x)return '';const g=isG(e,x),w=wt(x);return line(x,g?r1(e.q*w)+' '+gu(x):(e.q===1?x.a:r1(e.q)+' × '+x.a),e.q)};
   const it=a=>{const x=food(a.id);return x?line(x,mAmt(x,a.q),a.q):''};
@@ -2594,8 +2609,13 @@ let ME=null,PM=null;
 function meRender(){if(!ME)return;ME.menu=ME.all[ME.vi].m;const i=ME.i,mn=ME.menu;D.custom=ME.custom;
   const amt=(m,r,j,a)=>{const x=food(a.id);if(!x)return '';return `<div class="mea"><span class="nm">${j?'<em>או</em>':''}${esc(x.n)}</span><input type="number" inputmode="decimal" min="0" step="${x.base?1:0.5}" value="${x.base?r1(a.q*100):r1(a.q)}" data-meq="${m}:${r}:${j}" aria-label="כמות ${esc(x.n)}"><span class="u">${x.base?gu(x):'יח׳'}</span><button type="button" class="x" data-mex="${m}:${r}:${j}" aria-label="הסרת ${esc(x.n)}">×</button></div>`};
   const mh=(ME.mh||[]).slice(1);
-  let h=meVars()+(mh.length?`<details class="mhist"><summary>📜 תפריטים קודמים (${mh.length})</summary>${mh.map((x,j)=>`<div class="mhi"><div class="mhh"><b>${new Date(x.at).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})}</b><button type="button" class="btn ghost" data-mhl="${j+1}">לטעון לעורך</button></div>${menuSnap(x.menu)}</div>`).join('')}</details>`:'')+'<p class="rnote">לכל ארוחה: מוסיפים מאכלים מהבנק עם כמות (הערכים מחושבים לבד), "או" מוסיף חלופה לאותו מאכל, ולמטה אפשר לכתוב טקסט חופשי.</p>';
-  h+=MEALS.map(([m,l])=>{const x=mn[m]||{o:[],t:''};return `<h4>${l}<small data-met2="${m}">${(x.o||[]).length?tline(mTot(mn,[m])):''}</small></h4>
+  let h=meVars()+(mh.length?`<details class="mhist"><summary>📜 תפריטים קודמים (${mh.length})</summary>${mh.map((x,j)=>`<div class="mhi"><div class="mhh"><b>${new Date(x.at).toLocaleDateString('he-IL',{day:'numeric',month:'numeric',year:'2-digit'})}</b><button type="button" class="btn ghost" data-mhl="${j+1}">לטעון לעורך</button></div>${menuSnap(x.menu)}</div>`).join('')}</details>`:'')+'<p class="rnote">לכל ארוחה: מוסיפים מאכלים מהבנק עם כמות (הערכים מחושבים לבד), "או" מוסיף חלופה לאותו מאכל, ולמטה אפשר לכתוב טקסט חופשי. <b>"+ אופציה נוספת לארוחה שלמה"</b> מוסיף ארוחה חלופית שלמה (למשל: משקה חלבון עם מילקי, או קורנפלקס עם חלב), והמתאמן בוחר איזו לאכול.</p>';
+  ME.oi??={};
+  h+=MEALS.map(([m,l])=>{const x0=mn[m]||{o:[],t:''},A=[x0,...(x0.A||[])],oi=Math.min(ME.oi[m]||0,A.length-1),x=A[oi];ME.oi[m]=oi;
+    const ob=A.length>1?`<div class="meot" role="tablist" aria-label="אופציות ל${l}">${A.map((y,j)=>`<button type="button" role="tab" class="mevb" aria-selected="${j===oi}" data-meopt="${m}:${j}">${esc(y.n||'אופציה '+(j+1))}${(y.o||[]).length?`<small>${Math.round(mTot({[m]:y},[m]).k)} קל׳</small>`:''}</button>`).join('')}<button type="button" class="mevb add" data-meoadd="${m}">+ אופציה</button></div>
+      <div class="meon"><label>שם האופציה <input type="text" maxlength="30" data-meon="${m}" value="${esc(x.n||'')}" placeholder="${'אופציה '+(oi+1)}, למשל: קורנפלקס עם חלב"></label><button type="button" class="linkb" data-meodel="${m}">מחיקת האופציה</button></div>`
+      :`<button type="button" class="mob meoa" data-meoadd="${m}">+ אופציה נוספת לארוחה שלמה (המתאמן יבחר אחת)</button>`;
+    return `<h4>${l}<small data-met2="${m}">${(x.o||[]).length?tline(mTot({[m]:x},[m])):''}</small></h4>${ob}
     ${(x.o||[]).map((row,r)=>`<div class="mer">${row.map((a,j)=>amt(m,r,j,a)).join('')}<button type="button" class="mob" data-meo="${m}:${r}">+ או (חלופה)</button></div>`).join('')}
     <button type="button" class="addm" data-mea="${m}">+ מאכל ל${l}</button>
     <textarea data-met="${m}" placeholder="טקסט חופשי ל${l} (לא חובה), למשל: ירקות חופשי, קפה בלי סוכר" aria-label="טקסט חופשי ל${l}">${esc(x.t||'')}</textarea>`}).join('');
@@ -2603,8 +2623,9 @@ function meRender(){if(!ME)return;ME.menu=ME.all[ME.vi].m;const i=ME.i,mn=ME.men
   h+=`<p class="metot" id="metot">${meTotTxt()}</p><div class="btns"><button type="button" class="btn" data-mes="${i}">שמירת התפריט</button>${TR[i].hm?`<button type="button" class="btn ghost" data-mdel="${i}">מחיקת התפריט</button>`:''}<span class="msg" id="mem${i}" role="status"></span></div>`;
   $('mn'+i).innerHTML=h}
 function meTotTxt(){const g=TR[ME.i].goals,t=mTot(ME.menu);return `סה״כ התפריט (לפי האפשרות הראשונה בכל שורה): ${tline(t)}`+(g.cyc?'':gk(g)?` · יעד: ${rtx(rg(g,'k'),'k')} קל׳, חלבון ${rtx(rg(g,'p'))}, פחמימה ${rtx(rg(g,'c'))}, שומן ${rtx(rg(g,'f'))}`:'')}
-function meLive(){$('metot').textContent=meTotTxt();MEALS.forEach(([m])=>{const el=document.querySelector(`[data-met2="${m}"]`),x=ME.menu[m];if(el)el.textContent=x&&x.o&&x.o.length?tline(mTot(ME.menu,[m])):''})}
-const meM=m=>ME.menu[m]??={o:[],t:''};
+function meLive(){$('metot').textContent=meTotTxt();MEALS.forEach(([m])=>{const el=document.querySelector(`[data-met2="${m}"]`),x=meCur(m);if(el)el.textContent=x&&x.o&&x.o.length?tline(mTot({[m]:x},[m])):''})}
+const meM=m=>{const x=ME.menu[m]??={o:[],t:''},oi=(ME.oi||{})[m]||0;return oi&&x.A&&x.A[oi-1]?x.A[oi-1]:x};
+const meCur=m=>{const x=ME.menu[m];if(!x)return null;const oi=(ME.oi||{})[m]||0;return oi&&x.A&&x.A[oi-1]?x.A[oi-1]:x};
 /* היעדים לפי התפריט: תפריט אחד = הסכום שלו. כמה תפריטים לפי ימים = ממוצע של 7 ימי השבוע */
 function menuGoals(mn){if(!mn||(mn.v===2&&!mn.L.length))return null;const L=[0,1,2,3,4,5,6].map(d=>mTot(menuFor(mn,d)));const t={p:0,c:0,f:0};L.forEach(x=>{for(const z in t)t[z]+=x[z]/7});
   const g={p:Math.round(t.p),c:Math.round(t.c),f:Math.round(t.f),avg:mn.v===2};return g.p+g.c+g.f>0?g:null}
@@ -2669,7 +2690,11 @@ document.addEventListener('click',async e=>{if(e.target.matches&&e.target.matche
   else if(d.cf){CF=d.cf;cards()}
   else if(d.tco!==undefined){const i=+d.tco,t=TR[i],el=$('tc'+i),op=!COPEN.has(t.code);if(op){COPEN.add(t.code);TSTK.push(t.code);try{history.pushState({tc:t.code},'')}catch(e){}}else{COPEN.delete(t.code);TSTK=TSTK.filter(c=>c!==t.code)}tcFull();
     el.classList.toggle('open',op);b.setAttribute('aria-expanded',op);$('tcb'+i).hidden=!op;const m=el.querySelector('.tcm');if(m)m.hidden=op;if(op)el.scrollTop=0}
-  else if(d.mev!==undefined&&ME){ME.vi=+d.mev;meRender()}
+  else if(d.mev!==undefined&&ME){ME.vi=+d.mev;ME.oi={};meRender()}
+  else if(d.meopt&&ME){const [m,j]=d.meopt.split(':');ME.oi[m]=+j;meRender()}
+  else if(d.meoadd&&ME){const m=d.meoadd,x=ME.menu[m]??={o:[],t:''};(x.A??=[]).push({n:'',o:[],t:''});ME.oi[m]=x.A.length;meRender()}
+  else if(d.meodel&&ME){const m=d.meodel,x=ME.menu[m],oi=ME.oi[m]||0;if(!x||!x.A||!x.A.length)return;const y=oi?x.A[oi-1]:x;if(!confirm('למחוק את '+(y.n||'אופציה '+(oi+1))+'?'))return;
+    if(oi)x.A.splice(oi-1,1);else{const [f,...r]=x.A;ME.menu[m]={...f,A:r}}if(!ME.menu[m].A.length)delete ME.menu[m].A;ME.oi[m]=0;meRender()}
   else if(d.phpick){const inp=b.closest('.pht').querySelector('input[data-phadd]');if(inp)inp.click()}
   else if(d.phv){if(PHC[d.phv])zoom(PHC[d.phv])}
   else if(d.phcmp){const c=!!b.closest('.mned');PCMP=PCMP===d.phcmp?null:d.phcmp;if(c)tkRender();else trk()}
@@ -2770,6 +2795,7 @@ document.addEventListener('input',e=>{const t=e.target;
   else if(t.dataset.mnt){const m=t.dataset.mnt,o=eday(S.day).mn??={};if(o[m])o[m].t=t.value.slice(0,200);save()}
   else if(t.dataset.meq){const [m,r,j]=t.dataset.meq.split(':'),a=meM(m).o[r][j],x=food(a.id),v=parseFloat(t.value);if(!(v>0))return;a.q=x.base?r2(v/100):r1(v);meLive()}
   else if(t.dataset.met){meM(t.dataset.met).t=t.value}
+  else if(t.dataset.meon){meM(t.dataset.meon).n=t.value}
   else if(t.id==='sgm'){SG.meal=t.value;sug()}
   else if(t.dataset.cyt||t.dataset.cyd||t.dataset.cyw||t.dataset.cyf||t.dataset.cyh)cyInput(t);
   else if(t.id==='q')bank();
