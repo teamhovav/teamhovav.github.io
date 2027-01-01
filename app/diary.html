@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="hv-ver" content="1798802635">
+<meta name="hv-ver" content="1798803031">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -539,6 +539,7 @@ details.trc>summary:focus-visible{outline:3px solid var(--deep);outline-offset:3
 .mopt button[aria-pressed=true]{background:var(--deep);color:#fff}.mopt button:disabled{opacity:.4;cursor:default}.mopt.ro{color:var(--mute);font-size:14px}
 .meot{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}.meon{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 8px}.meon input{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:10px;min-width:220px}
 .meoa{display:block;margin:2px 0 8px}
+.mesw{font:inherit;font-size:14px;font-weight:600;margin-inline-start:10px;padding:4px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--deep);cursor:pointer;vertical-align:middle}
 .meot .mevb,.mevt .mevb{flex-shrink:0}.mevb.add{width:auto;height:auto;font:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:12px;border:2px dashed var(--line)}
 /* תזמון לפי אימון */
 .ttq{margin:0 0 10px}.ttq.ask{background:#ffffff1f;border:1px solid #ffffff55;border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
@@ -1804,6 +1805,10 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   D.days[k]=D.days[k]||{b:[],l:[],d:[],s:[]};D.days[k].tt=+b.dataset.tt;save(k);renderDay()});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-mop]');if(!b||RO||b.disabled)return;const [m,j]=b.dataset.mop.split(':'),dd=eday(S.day);
   if(((dd.mn||{})[m]||{}).s)return;(dd.mo??={})[m]=+j;if(!+j)delete dd.mo[m];for(const z of ['rp','cap'])if(dd[z])for(const q of Object.keys(dd[z]))if(q.startsWith(m+':'))delete dd[z][q];save();renderMenu()});
+/* מאמן: החלפה בין שתי ארוחות בתפריט (כולל האופציות והטקסט) */
+document.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.meswap||!ME)return;const a=t.dataset.meswap,b=t.value;if(!b)return;
+  const M=ME.menu,xa=M[a],xb=M[b];if(xb)M[a]=xb;else delete M[a];if(xa)M[b]=xa;else delete M[b];const oa=(ME.oi||{})[a]||0;ME.oi[a]=(ME.oi||{})[b]||0;ME.oi[b]=oa;
+  meRender();const nm=z=>MEALS.find(x=>x[0]===z)[1];flash('mem'+ME.i,`הוחלפו: ${nm(a)} ⇄ ${nm(b)}. לא לשכוח "שמירת התפריט"`)});
 /* ---- היומן ---- */
 function head(){
   const d=pd(S.day),today=dk(new Date());
@@ -2615,7 +2620,7 @@ function meRender(){if(!ME)return;ME.menu=ME.all[ME.vi].m;const i=ME.i,mn=ME.men
     const ob=A.length>1?`<div class="meot" role="tablist" aria-label="אופציות ל${l}">${A.map((y,j)=>`<button type="button" role="tab" class="mevb" aria-selected="${j===oi}" data-meopt="${m}:${j}">${esc(y.n||'אופציה '+(j+1))}${(y.o||[]).length?`<small>${Math.round(mTot({[m]:y},[m]).k)} קל׳</small>`:''}</button>`).join('')}<button type="button" class="mevb add" data-meoadd="${m}">+ אופציה</button></div>
       <div class="meon"><label>שם האופציה <input type="text" maxlength="30" data-meon="${m}" value="${esc(x.n||'')}" placeholder="${'אופציה '+(oi+1)}, למשל: קורנפלקס עם חלב"></label><button type="button" class="linkb" data-meodel="${m}">מחיקת האופציה</button></div>`
       :`<button type="button" class="mob meoa" data-meoadd="${m}">+ אופציה נוספת לארוחה שלמה (המתאמן יבחר אחת)</button>`;
-    return `<h4>${l}<small data-met2="${m}">${(x.o||[]).length?tline(mTot({[m]:x},[m])):''}</small></h4>${ob}
+    return `<h4>${l}<small data-met2="${m}">${(x.o||[]).length?tline(mTot({[m]:x},[m])):''}</small><select class="mesw" data-meswap="${m}" aria-label="להחליף את ${l} עם ארוחה אחרת"><option value="">⇅ להחליף עם…</option>${MEALS.filter(([z])=>z!==m).map(([z,zl])=>`<option value="${z}">${zl}</option>`).join('')}</select></h4>${ob}
     ${(x.o||[]).map((row,r)=>`<div class="mer">${row.map((a,j)=>amt(m,r,j,a)).join('')}<button type="button" class="mob" data-meo="${m}:${r}">+ או (חלופה)</button></div>`).join('')}
     <button type="button" class="addm" data-mea="${m}">+ מאכל ל${l}</button>
     <textarea data-met="${m}" placeholder="טקסט חופשי ל${l} (לא חובה), למשל: ירקות חופשי, קפה בלי סוכר" aria-label="טקסט חופשי ל${l}">${esc(x.t||'')}</textarea>`}).join('');
