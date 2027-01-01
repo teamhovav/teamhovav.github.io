@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="hv-ver" content="1798801602">
+<meta name="hv-ver" content="1798802149">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -533,6 +533,13 @@ details.trc>summary:focus-visible{outline:3px solid var(--deep);outline-offset:3
 .phcv{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:8px}.phcv figure{margin:0;flex:0 0 150px}.phcv figcaption{font-size:13px;color:var(--mute);text-align:center;margin-top:4px}
 .phe{display:flex!important;flex-direction:column;justify-content:center;gap:4px;background:color-mix(in srgb,var(--line) 35%,var(--bg))!important;border:1px dashed color-mix(in srgb,var(--mute) 60%,transparent)!important;color:var(--mute)!important}
 .phsil{width:46%;height:auto}.phplus{font-size:12px;font-weight:700;color:var(--deep)}.phe:hover .phplus{text-decoration:underline}
+/* תזמון לפי אימון */
+.ttq{margin:0 0 10px}.ttq.ask{background:#ffffff1f;border:1px solid #ffffff55;border-radius:14px;padding:10px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.ttq.ask b{color:#fff;font-size:17px}.ttq span{display:flex;gap:8px;flex-wrap:wrap}
+.ttq button{font:700 16px Rubik,Assistant,sans-serif;min-height:44px;padding:8px 16px;border-radius:12px;border:0;background:#fff;color:#1d3d78;cursor:pointer}
+.ttq .ttc{background:none;color:#fff;text-decoration:underline;font-weight:600;font-size:14px;min-height:36px;padding:4px 0}
+.ttq.lt{margin:0 0 14px}.ttq.lt.ask{background:#eef3fc;border:2px solid #1d3d78}.ttq.lt.ask b{color:#1d3d78}.ttq.lt.ask button{background:#1d3d78;color:#fff}
+.ttq.lt .ttc{color:#1d3d78;margin-inline-start:8px}.ttq.lt .ttl{font-weight:800;color:#1d3d78}
 /* אימונים */
 .hvtb{margin-inline-start:auto;font:700 16px Rubik,Assistant,sans-serif;background:#1d3d78;color:#fff;border:0;border-radius:12px;padding:10px 16px;min-height:44px;cursor:pointer}
 .hvtb:focus-visible{outline:3px solid #c62a3f;outline-offset:2px}
@@ -581,7 +588,7 @@ details.trc>summary:focus-visible{outline:3px solid var(--deep);outline-offset:3
 <div id="dayhead">
 <div class="datebar"><button data-nav="1" aria-label="היום הקודם">→</button><span class="d" id="dlabel"></span><button data-nav="-1" aria-label="היום הבא">←</button><button class="today" data-nav="0">היום</button><span class="sync" id="sync" role="status"></span></div>
 <div class="hero" id="hero">
-<div><div class="dtype" id="dtype" hidden></div><div class="big" id="kc"></div><div class="left" id="kleft"></div><div class="meter" id="km"><span></span></div></div>
+<div><div class="dtype" id="dtype" hidden></div><div class="ttq" id="ttq" hidden></div><div class="big" id="kc"></div><div class="left" id="kleft"></div><div class="meter" id="km"><span></span></div></div>
 <div class="macros" id="macros"></div>
 </div>
 </div>
@@ -1682,7 +1689,12 @@ const gD=(g,k)=>{const c=g&&g.cyc;if(!c||!k)return g;const w=pd(k).getDay(),fr=c
   if(fr&&fr.t==1)return {p:0,c:0,f:0,free:1,ml:[],lbl:'יום חופשי'};
   if(fr&&fr.t==2)return {...fr,half:1,ml:fr.ml||[],lbl:'חצי יום חופשי'+(fr.n?' · '+fr.n:'')};
   if(c.m==='t'){const t=c.types[c.wk[w]]||c.types[0];return t?{...t,lbl:'יום '+t.n}:g}
-  if(c.m==='d'&&c.days[w])return {...c.days[w],lbl:''};return g};
+  if(c.m==='d'&&c.days[w])return {...c.days[w],lbl:''};
+  if(c.m==='a'&&c.types&&c.types.length>1){const tt=ttOf(g,k),t=c.types[tt==null?1:tt];return {...t,tt,lbl:tt===0?'🏋️ יום אימון':tt===1?'😴 יום מנוחה':'😴 יום מנוחה (לא נבחר)'}}
+  return g};
+/* תזמון לפי אימון: מה המתאמן בחר ביום הזה (0 = יום אימון, 1 = יום מנוחה, null = לא בחר) */
+function ttOf(g,k){let dy=null;if(D&&D.goals===g)dy=D.days;else{const t=(TR||[]).find(x=>x.goals===g);if(t)dy=t.days}const v=dy&&dy[k]?dy[k].tt:null;return v===0||v===1?v:null}
+const isTT=g=>!!(g&&g.cyc&&g.cyc.m==='a');
 /* ארוחות שצריך למלא בתאריך מסוים */
 const expM=(g,k)=>{const x=gD(g,k);return x&&(x.free||x.half)?x.ml:['b','l','d','s']};
 /* אפשר למלא בתאריך הזה (חובה, או ארוחה לא חובה ביום רגיל) */
@@ -1777,6 +1789,12 @@ function regram(t){const x=food(t.dataset.gi);if(!x)return;const g=parseFloat(t.
   if(row.matches('tr'))row.querySelectorAll('[data-v]').forEach(c=>{const v=x[c.dataset.v]*f;c.textContent=c.dataset.v==='k'?Math.round(v):r1(v)});
   else row.querySelector('div > .sub:not(.amt)').innerHTML=sub(x,f)}
 
+/* תזמון לפי אימון: המתאמן בוחר יום אימון או יום מנוחה */
+function ttBox(g){if(!isTT(D.goals)||RO)return '';g=g||gD(D.goals,S.day);if(g.free||g.half)return '';const v=ttOf(D.goals,S.day),today=dk(new Date());
+  return v==null?`<b>${S.day===today?'מה היום?':'מה היה ביום הזה?'}</b><span><button type="button" data-tt="0">🏋️ יום אימון</button><button type="button" data-tt="1">😴 יום מנוחה</button></span>`
+   :`<button type="button" class="ttc" data-tt="${1-v}">החלפה ל${v===0?'יום מנוחה':'יום אימון'}</button>`}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-tt]');if(!b||RO)return;const k=S.day;
+  D.days[k]=D.days[k]||{b:[],l:[],d:[],s:[]};D.days[k].tt=+b.dataset.tt;save(k);renderDay()});
 /* ---- היומן ---- */
 function head(){
   const d=pd(S.day),today=dk(new Date());
@@ -1784,6 +1802,7 @@ function head(){
   $('dlabel').textContent=lbl+d.toLocaleDateString('he-IL',{weekday:'long',day:'numeric',month:'long'});
   const t=tot(S.day),g=gD(D.goals,S.day),aK=rg(g,'k'),sK=rst(t.k,aK,'k');
   $('dtype').textContent=g.lbl?(S.day===today?'היום: ':'')+g.lbl:'';$('dtype').hidden=!g.lbl;
+  {const q=$('ttq'),h=ttBox(g);q.hidden=!h;if(h){q.innerHTML=h;q.className='ttq'+(ttOf(D.goals,S.day)==null?' ask':'');if(ttOf(D.goals,S.day)==null)$('dtype').hidden=true}}
   $('kc').innerHTML=`${fmt(t.k)}<small>${aK[0]?'מתוך '+rtx(aK,'k')+' ':''}קלוריות</small>`;
   $('kleft').textContent=g.free?(S.day===today?'אין יעדים היום. תהנה! 🎉':'אין יעדים ביום הזה 🎉'):sK.t;$('kleft').className='left'+(sK.c?' '+sK.c:'');
   $('km').outerHTML=rbar(t.k,aK).replace('<div class="meter','<div id="km" class="meter');
@@ -1829,6 +1848,8 @@ function week(){
 }
 function plan(){const g=D.goals,on=!!g.cyc;$('planp').hidden=!on;if(!on)return;
   const w0=pd(S.day).getDay(),base=shift(S.day,-w0),ff=(a,k)=>a[0]?rtx(a,k):'–';
+  if(isTT(g)){const cur=ttOf(g,S.day);$('plan').innerHTML=g.cyc.types.slice(0,2).map((x,j)=>`<div class="pr${cur===j?' cur':''}"><div class="pd"><b>${j?'😴 יום מנוחה':'🏋️ יום אימון'}</b><span>${j?'בלי אימון':'יש אימון'}</span></div><div class="pv"><b>${ff(rg(x,'k'),'k')} קל׳</b><span>חלבון ${ff(rg(x,'p'))} · פחמימה ${ff(rg(x,'c'))} · שומן ${ff(rg(x,'f'))}</span></div></div>`).join('')
+    +WD.map((d,w)=>{const x=gD(g,shift(base,w));return x.free||x.half?`<div class="pr${x.free?' isfr':' ishf'}"><div class="pd"><b>${d}</b><span>${x.free?'🎉 חופשי':'חצי חופשי'+(x.n?' · '+esc(x.n):'')}</span></div>${x.free?'<div class="pv fr">אין יעדים · לא צריך למלא</div>':`<div class="pv"><b>${ff(rg(x,'k'),'k')} קל׳</b></div>`}</div>`:''}).join('');return}
   $('plan').innerHTML=WD.map((d,w)=>{const x=gD(g,shift(base,w));
     const typ=x.free?'🎉 חופשי':x.half?'חצי חופשי'+(x.n?' · '+esc(x.n):''):x.lbl?esc(x.lbl):'יום רגיל';
     const body=x.free?'<div class="pv fr">אין יעדים · לא צריך למלא</div>':`<div class="pv"><b>${ff(rg(x,'k'),'k')} קל׳</b><span>חלבון ${ff(rg(x,'p'))} · פחמימה ${ff(rg(x,'c'))} · שומן ${ff(rg(x,'f'))}</span></div>`;
@@ -2082,9 +2103,10 @@ function swPanel(m){const st=SWS[m]||(SWS[m]={it:[],q:''}),T=swT(m),R=itTot(st.i
    :`<p class="sub">בוחרים מאכל אחד או כמה, ואני מחשב כמה לאכול מכל אחד.</p><div class="btns"><button class="btn ghost" type="button" data-swx="${m}">ביטול</button><button class="linkb" type="button" data-swtxt="${m}">או לכתוב בטקסט חופשי</button></div>`}</div>`}
 const itTxt=it=>(it||[]).map(a=>{const x=food(a.id);return x?`${x.n} ${mAmt(x,a.q)}`:''}).filter(Boolean).join(', ');
 /* תפריטים לפי ימים: {v:2,L:[{n,d:[0-6],m}]}. יום שלא שויך מקבל את התפריט הראשון */
-const WDS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
-const menuVar=(mn,wd)=>mn&&mn.v===2?(mn.L.find(v=>v.d.includes(wd))||mn.L[0]):null;
-function menuFor(mn,wd){if(!mn)return null;if(mn.v!==2)return mn;const v=menuVar(mn,wd);return v?v.m:null}
+const WDS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳','🏋️ יום אימון','😴 יום מנוחה'];
+const menuVar=(mn,wd,tt)=>mn&&mn.v===2?((tt===0||tt===1?mn.L.find(v=>v.d.includes(7+tt)):null)||mn.L.find(v=>v.d.includes(wd))||mn.L[0]):null;
+function menuFor(mn,wd,tt){if(!mn)return null;if(mn.v!==2)return mn;const v=menuVar(mn,wd,tt);return v?v.m:null}
+const dTT=k=>{if(!isTT(D.goals))return null;const v=ttOf(D.goals,k);return v==null?1:v};
 const mvName=(v,i)=>v.n||('תפריט '+(i+1));
 const mvDays=v=>v.d.length?'ימי '+v.d.map(d=>WDS[d]).join(' '):'';
 function renderMenu(){setTimeout(cutModal,0);
@@ -2092,7 +2114,7 @@ function renderMenu(){setTimeout(cutModal,0);
   if(!mn){$('mtop').innerHTML=`<div class="panel mnone">${RO?'עוד לא הוכן תפריט למתאמן הזה. אפשר להכין אותו בכפתור "תפריט" בכרטיס שלו.':'המאמן עוד לא הכין לך תפריט. בינתיים אפשר לעבוד עם ערכים (הכפתור למעלה).'}</div>`;$('mmeals').innerHTML='';return}
   const ms=MEALS.filter(([m])=>mn[m]),need=ms.filter(([m])=>ex.includes(m)||(canM(D.goals,S.day,m)&&(mk[m]||{}).s)),done=need.filter(([m])=>(mk[m]||{}).s).length,t=mTot(mn);
   const A=mAdj(),chg=A&&A.rest.some(m=>((mn[m]||{}).o||[]).some((r,ri)=>rowItems(m,ri,r).some(a=>aq(m,a,ri)!==a.q))),exc=A?Object.keys(A.exc):[];
-  $('mtop').innerHTML=`<div class="mntop"><div><div class="mk">התפריט שלי${(()=>{const v=menuVar(D.menuAll,pd(S.day).getDay());return v?` · <b class="mvn">${esc(mvName(v,D.menuAll.L.indexOf(v)))}</b>`:""})()}</div><div class="mv">סה״כ לפי התפריט: ${tline(t)}</div>${A&&A.done?`<div class="mv">אכלת עד עכשיו: ${tline({...A.eaten,k:kc(A.eaten.p,A.eaten.c,A.eaten.f)})}</div>`:''}</div><div class="mk">${need.length?`סומנו ${done} מתוך ${need.length} ארוחות`:'🎉 יום חופשי'}</div></div>`+
+  const tb=ttBox();$('mtop').innerHTML=(tb?`<div class="ttq lt${ttOf(D.goals,S.day)==null?' ask':''}">${ttOf(D.goals,S.day)==null?tb:`<span class="ttl">${ttOf(D.goals,S.day)?'😴 יום מנוחה':'🏋️ יום אימון'}</span> ${tb}`}</div>`:'')+`<div class="mntop"><div><div class="mk">התפריט שלי${(()=>{const v=menuVar(D.menuAll,pd(S.day).getDay(),dTT(S.day));return v?` · <b class="mvn">${esc(mvName(v,D.menuAll.L.indexOf(v)))}</b>`:""})()}</div><div class="mv">סה״כ לפי התפריט: ${tline(t)}</div>${A&&A.done?`<div class="mv">אכלת עד עכשיו: ${tline({...A.eaten,k:kc(A.eaten.p,A.eaten.c,A.eaten.f)})}</div>`:''}</div><div class="mk">${need.length?`סומנו ${done} מתוך ${need.length} ארוחות`:'🎉 יום חופשי'}</div></div>`+
     (chg&&(A.done||A.rest.some(hasRp))?`<div class="madj">🔄 <b>עדכנו את הכמויות ${A.done?'בארוחות הבאות':'בתפריט של היום'}</b> ${A.done?'לפי מה שאכלת':'לפי ההחלפות שעשית'}, כדי שהיום ייצא מדויק. הכמויות החדשות מסומנות.</div>`:'')+(A&&A.cut?`<div class="madj">✂️ <b>היום מורידים ${Object.keys(A.cut).map(z=>`${r1(A.cut[z])} ג׳ ${MZN[z]}`).join(' ו')}</b> (המאמן ביקש בגלל החריגה של אתמול). הכמויות בתפריט עודכנו.${A.short?Object.keys(A.short).map(z=>`<br>שימו לב: הצלחנו להוריד רק ${r1(A.cut[z]-A.short[z])} מתוך ${r1(A.cut[z])} ג׳ ${MZN[z]}, כי אין בתפריט של היום עוד מקור ${MZN[z]} נקי להוריד ממנו.`).join(''):''}</div>`:'')+cutBox()+
     (exc.length?`<div class="madj ovb">⚠️ ${A.rest.length?'היום יוצא ':'חרגת היום ב-'}${exc.map(z=>`${r1(A.exc[z])} ג׳ ${MZN[z]}`).join(' ו')}${A.rest.length?' יותר מהיעד, ואין בתפריט של היום מקור מתאים להקטין.':'.'} ${RO?'':ovMsg()}</div>`:'');
   if(!RO&&A&&S.day<=dk(new Date())){const dd=eday(S.day),ov={};exc.forEach(z=>ov[z]=r1(A.exc[z]));if(JSON.stringify(dd.ov||{})!==JSON.stringify(ov)){if(exc.length)dd.ov=ov;else delete dd.ov;save(S.day)}}
@@ -2311,7 +2333,7 @@ const dayText=k=>{const t=tot(k),dd=day(k),g=gD(D.goals,k);let s=pd(k).toLocaleD
   return s+`\nסה״כ: ${Math.round(t.k)} קלוריות | חלבון ${r1(t.p)} ג׳ | פחמימה ${r1(t.c)} ג׳ | שומן ${r1(t.f)} ג׳`+(gk(g)?`\nיעד${g.lbl?' ('+g.lbl+')':''}: ${rtx(rg(g,'k'),'k')} קלוריות | חלבון ${rtx(rg(g,'p'))} ג׳ | פחמימה ${rtx(rg(g,'c'))} ג׳ | שומן ${rtx(rg(g,'f'))} ג׳`:'')};
 
 function openDiary(t,ro,day){
-  D={goals:t.goals,days:t.days||{},custom:t.custom||[],shared:t.shared||[],menuAll:t.menu||null,track:t.track||[],aim:t.aim||{g:'',r:''},wd:t.wd||[],sm:t.sm||[]};SMF=null;Object.defineProperty(D,'menu',{get:()=>menuFor(D.menuAll,pd(S.day).getDay()),enumerable:true});CODE=t.code;RO=ro;S.day=day||dk(new Date());
+  D={goals:t.goals,days:t.days||{},custom:t.custom||[],shared:t.shared||[],menuAll:t.menu||null,track:t.track||[],aim:t.aim||{g:'',r:''},wd:t.wd||[],sm:t.sm||[]};SMF=null;Object.defineProperty(D,'menu',{get:()=>menuFor(D.menuAll,pd(S.day).getDay(),dTT(S.day)),enumerable:true});CODE=t.code;RO=ro;S.day=day||dk(new Date());
   document.body.classList.toggle('ro',ro);
   $('dtitle').textContent=ro?'היומן של '+t.name:'שלום '+t.name;
   $('backc').hidden=!ro;$('sendp').hidden=ro;sync('');S.tab='day';
@@ -2401,7 +2423,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matche
   if(d.open){EATO.add(k);eatLoad(d)}else EATO.delete(k)},true);
 /* בונה את רשימת המאכלים של מתאמן: לפי ארוחות, עם כמויות וערכים. ביום תפריט: מה סימן, ומה אכל בפועל */
 function eatHtml(t,ks){const oD=D,oDay=S.day,oC=CODE,today=dk(new Date());
-  D={goals:t.goals,days:t.days||{},custom:t.custom||[],shared:t.shared||[],menuAll:t.menu||null,track:[],aim:{},wd:[]};Object.defineProperty(D,'menu',{get:()=>menuFor(D.menuAll,pd(S.day).getDay()),enumerable:true});CODE=t.code;FC=null;
+  D={goals:t.goals,days:t.days||{},custom:t.custom||[],shared:t.shared||[],menuAll:t.menu||null,track:[],aim:{},wd:[]};Object.defineProperty(D,'menu',{get:()=>menuFor(D.menuAll,pd(S.day).getDay(),dTT(S.day)),enumerable:true});CODE=t.code;FC=null;
   const line=(x,amt,q)=>`<li><span class="en">${esc(x.n)}</span><span class="ea">${esc(amt)}</span><span class="ek">${Math.round(x.k*q)} קל׳ · חלבון ${r1(x.p*q)}</span></li>`;
   const ent=e=>{const x=food(e.id);if(!x)return '';const g=isG(e,x),w=wt(x);return line(x,g?r1(e.q*w)+' '+gu(x):(e.q===1?x.a:r1(e.q)+' × '+x.a),e.q)};
   const it=a=>{const x=food(a.id);return x?line(x,mAmt(x,a.q),a.q):''};
@@ -2511,17 +2533,18 @@ function cards(){nfl();const dl=BOOT.dels||[];$('dell').innerHTML=dl.length?`<p 
 const CY={};const M3=[['p','חלבון'],['c','פחמימה'],['f','שומן']];
 const base6=g=>({p:+g.p||0,px:+g.px||0,c:+g.c||0,cx:+g.cx||0,f:+g.f||0,fx:+g.fx||0});
 /* במחזוריות: היעדים הכלליים = הממוצע של ימי המחזוריות הרגילים (בלי ימים חופשיים וחצי חופשיים) */
-const cAvg=g=>{if(!g.cyc||g.cyc.m==='o')return base6(g);const t0=dk(new Date()),L=[...Array(7)].map((_,j)=>gD(g,shift(t0,j))).filter(x=>x&&x!==g&&!x.free&&!x.half);if(!L.length)return base6(g);
+const cAvg=g=>{if(!g.cyc||g.cyc.m==='o')return base6(g);const t0=dk(new Date()),L=g.cyc.m==='a'?(g.cyc.types||[]):[...Array(7)].map((_,j)=>gD(g,shift(t0,j))).filter(x=>x&&x!==g&&!x.free&&!x.half);if(!L.length)return base6(g);
   const o={};for(const z of 'pcf'){const a=L.map(x=>rg(x,z)),lo=Math.round(a.reduce((s,x)=>s+x[0],0)/a.length),hi=Math.round(a.reduce((s,x)=>s+x[1],0)/a.length);o[z]=lo;o[z+'x']=hi>lo?hi:0}return o};
 function cyInit(i){const g=TR[i].goals,c=g.cyc?JSON.parse(JSON.stringify(g.cyc)):null,b=base6(g);
-  CY[i]={m:c&&c.m!=='o'?c.m:'off',types:c&&c.m==='t'?c.types:[{n:'גבוה',...b,c:Math.round(b.c*1.3),cx:b.cx?Math.round(b.cx*1.3):0},{n:'נמוך',...b,c:Math.round(b.c*0.6),cx:b.cx?Math.round(b.cx*0.6):0}],
+  CY[i]={m:c&&c.m!=='o'?c.m:'off',ta:c&&c.m==='a'?c.types:[{n:'יום אימון',...b,c:Math.round(b.c*1.2),cx:b.cx?Math.round(b.cx*1.2):0},{n:'יום מנוחה',...b,c:Math.round(b.c*0.8),cx:b.cx?Math.round(b.cx*0.8):0}],types:c&&c.m==='t'?c.types:[{n:'גבוה',...b,c:Math.round(b.c*1.3),cx:b.cx?Math.round(b.cx*1.3):0},{n:'נמוך',...b,c:Math.round(b.c*0.6),cx:b.cx?Math.round(b.cx*0.6):0}],
     wk:c&&c.m==='t'?c.wk:[0,1,0,1,0,1,1],days:c&&c.m==='d'?c.days:WD.map(()=>({...b})),fr:WD.map((_,w)=>({t:0,...((c&&c.fr&&c.fr[w])||{})}))}}
 const six=(o,attr)=>M3.map(([k,l])=>`<span class="gi rgi"><span>${l}</span><input type="number" min="0" value="${o[k]||''}" ${attr}:${k}" aria-label="${l} מ-"><em>עד</em><input type="number" min="0" value="${+o[k+'x']>+o[k]?o[k+'x']:''}" placeholder="—" ${attr}:${k}x" aria-label="${l} עד"></span>`).join('');
-function cyRender(i){const c=CY[i],m=c.m;let h=`<h4>מחזוריות פחמימות</h4><div class="seg" role="group" aria-label="סוג מחזוריות">${[['off','כבוי'],['t','סוגי ימים'],['d','יעד לכל יום']].map(([v,l])=>`<button type="button" data-cym="${i}:${v}" aria-pressed="${m===v}">${l}</button>`).join('')}</div>`;
+function cyRender(i){const c=CY[i],m=c.m;let h=`<h4>מחזוריות פחמימות</h4><div class="seg" role="group" aria-label="סוג מחזוריות">${[['off','כבוי'],['t','סוגי ימים'],['d','יעד לכל יום'],['a','לפי יום אימון']].map(([v,l])=>`<button type="button" data-cym="${i}:${v}" aria-pressed="${m===v}">${l}</button>`).join('')}</div>`;
   if(m==='off')h+='<p class="rnote">יעד אחד לכל השבוע (היעדים הרגילים).</p>';
   if(m==='t'){h+='<p class="rnote">מגדירים 2–3 סוגי ימים, ואז בוחרים לכל יום בשבוע איזה סוג הוא.</p>'+c.types.map((t,j)=>`<div class="cyr"><input class="cyn" value="${esc(t.n)}" data-cyt="${i}:${j}:n" aria-label="שם סוג היום" placeholder="שם, למשל גבוה">${six(t,`data-cyt="${i}:${j}`)}${c.types.length>2?`<button type="button" class="x" data-cyx="${i}:${j}" aria-label="מחיקת סוג יום">×</button>`:''}</div>`).join('')
     +(c.types.length<3?`<button type="button" class="btn ghost sm" data-cya="${i}">+ סוג יום נוסף</button>`:'')
     +`<div class="cyw">${WD.map((d,w)=>`<label><span>${d}</span><select data-cyw="${i}:${w}">${c.types.map((t,j)=>`<option value="${j}"${c.wk[w]===j?' selected':''}>${esc(t.n||'סוג '+(j+1))}</option>`).join('')}</select></label>`).join('')}</div>`}
+  if(m==='a')h+='<p class="rnote">כל יום המתאמן נשאל אם היום יום אימון או יום מנוחה, ומקבל את היעדים (ואת התפריט) של מה שבחר. תפריט נפרד לכל סוג מגדירים בכפתור "תפריט": מסמנים "יום אימון" או "יום מנוחה".</p>'+c.ta.map((t,j)=>`<div class="cyr"><b class="cyn">${j?'😴 יום מנוחה':'🏋️ יום אימון'}</b>${six(t,`data-cya2="${i}:${j}`)}</div>`).join('');
   if(m==='d')h+='<p class="rnote">יעד נפרד לכל יום בשבוע.</p>'+c.days.map((d,w)=>`<div class="cyr"><b class="cyn">${WD[w]}</b>${six(d,`data-cyd="${i}:${w}`)}</div>`).join('');
   h+=`<h4>ימים חופשיים</h4><p class="rnote">חופשי: אין יעדים ולא צריך למלא. חצי חופשי: רק חלק מהיום נספר (למשל שישי עד הקידוש, או ממוצאי שבת), עם יעדים לחלק הזה.</p>
   <div class="cyw">${WD.map((d,w)=>`<label><span>${d}</span><select data-cyf="${i}:${w}">${['רגיל','חופשי','חצי חופשי'].map((l,v)=>`<option value="${v}"${c.fr[w].t==v?' selected':''}>${l}</option>`).join('')}</select></label>`).join('')}</div>`
@@ -2533,6 +2556,7 @@ function cyRender(i){const c=CY[i],m=c.m;let h=`<h4>מחזוריות פחמימ�
 function cyInput(t){const d=t.dataset;
   if(d.cyt){const [i,j,k]=d.cyt.split(':');CY[i].types[j][k]=k==='n'?t.value:Math.max(0,+t.value||0);if(k==='n')$('cy'+i).querySelectorAll(`option[value="${j}"]`).forEach(o=>o.textContent=t.value||'סוג '+(+j+1))}
   else if(d.cyd){const [i,w,k]=d.cyd.split(':');CY[i].days[w][k]=Math.max(0,+t.value||0)}
+  else if(d.cya2){const [i,j,k]=d.cya2.split(':');CY[i].ta[j][k]=Math.max(0,+t.value||0)}
   else if(d.cyw){const [i,w]=d.cyw.split(':');CY[i].wk[w]=+t.value}
   else if(d.cyf){const [i,w]=d.cyf.split(':').map(Number),f=CY[i].fr[w],v=+t.value;f.t=v;
     if(v===2&&f.ml===undefined){const b=base6(TR[i].goals),h=x=>Math.round(x/2);Object.assign(f,{n:w===5?'עד הקידוש':w===6?'ממוצאי שבת':'',ml:w===5?['b','l','s']:w===6?['d','s']:['b','l','d','s'],p:h(b.p),px:h(b.px),c:h(b.c),cx:h(b.cx),f:h(b.f),fx:h(b.fx)})}
@@ -2590,8 +2614,8 @@ const meDayOwner=d=>ME.all.findIndex(v=>v.d.includes(d));
 function meVars(){const A=ME.all,multi=A.length>1,v=A[ME.vi];
   let h=`<div class="mev"><div class="mevt" role="tablist" aria-label="התפריטים">${A.map((x,j)=>`<button type="button" role="tab" class="mevb" aria-selected="${j===ME.vi}" data-mev="${j}">${esc(mvName(x,j))}${x.d.length?`<small>${x.d.map(d=>WDS[d]).join(' ')}</small>`:multi&&!j?'<small>שאר הימים</small>':''}</button>`).join('')}<button type="button" class="mevb add" data-mevadd="1">+ תפריט לימים אחרים</button></div>`;
   if(multi){h+=`<div class="mevs"><label>שם התפריט <input type="text" maxlength="30" data-mevn="1" value="${esc(v.n)}" placeholder="${esc(mvName(v,ME.vi))}"></label>
-    <div class="mevd" role="group" aria-label="באיזה ימים">באיזה ימים: ${[0,1,2,3,4,5,6].map(d=>{const o=meDayOwner(d),mine=o===ME.vi;return `<label class="wdb${o>=0&&!mine?' tk':''}"><input type="checkbox" data-mevd="${d}"${mine?' checked':''}>${WDS[d]}${o>=0&&!mine?`<small>${esc(mvName(A[o],o))}</small>`:''}</label>`}).join('')}</div>
-    <p class="rnote">יום שלא סומן באף תפריט מקבל את <b>${esc(mvName(A[0],0))}</b>. סימון יום שכבר שייך לתפריט אחר מעביר אותו לכאן.</p>
+    <div class="mevd" role="group" aria-label="באיזה ימים">באיזה ימים: ${(isTT(TR[ME.i].goals)?[7,8,0,1,2,3,4,5,6]:[0,1,2,3,4,5,6]).map(d=>{const o=meDayOwner(d),mine=o===ME.vi;return `<label class="wdb${o>=0&&!mine?' tk':''}"><input type="checkbox" data-mevd="${d}"${mine?' checked':''}>${WDS[d]}${o>=0&&!mine?`<small>${esc(mvName(A[o],o))}</small>`:''}</label>`}).join('')}</div>
+    ${isTT(TR[ME.i].goals)?'<p class="rnote">🏋️ יום אימון / 😴 יום מנוחה: המתאמן בוחר כל יום, ומקבל את התפריט של מה שבחר.</p>':''}<p class="rnote">יום שלא סומן באף תפריט מקבל את <b>${esc(mvName(A[0],0))}</b>. סימון יום שכבר שייך לתפריט אחר מעביר אותו לכאן.</p>
     <button type="button" class="linkb" data-mevdel="1">מחיקת ${esc(mvName(v,ME.vi))}</button></div>`}
   return h+'</div>'}
 function menuAdd(b,x){const i=b.parentElement.querySelector('input'),n=parseFloat(i&&i.value),q=n>0?(x.base?r2(n/100):r1(n)):1,o=meM(PM.m).o;
@@ -2658,7 +2682,7 @@ document.addEventListener('click',async e=>{if(e.target.matches&&e.target.matche
   else if(d.mea||d.meo){if(d.mea)PM={m:d.mea,r:-1};else{const [m,r]=d.meo.split(':');PM={m,r:+r}}S.pmeal=PM.m;$('pq').value='';$('ov').hidden=false;picker();$('pq').focus()}
   else if(d.mex){const [m,r,j]=d.mex.split(':'),o=meM(m).o;o[r].splice(+j,1);if(!o[r].length)o.splice(+r,1);meRender()}
   else if(d.mes||d.mdel){const i=+(d.mes||d.mdel);if(d.mdel&&!confirm('למחוק את התפריט של '+TR[i].name+'?'))return;b.disabled=true;
-    try{const send=d.mdel?{}:ME.all.length>1?{L:ME.all}:ME.all[0].m,mg=d.mdel?null:menuGoals(ME.all.length>1?{v:2,L:ME.all}:ME.all[0].m);
+    try{const send=d.mdel?{}:ME.all.length>1?{L:ME.all}:ME.all[0].m,mg=d.mdel||isTT(TR[ME.i].goals)?null:menuGoals(ME.all.length>1?{v:2,L:ME.all}:ME.all[0].m);
       const r=await run('saveMenu',BOOT.key,TR[i].code,send,mg);try{const t2=await run('coachTrainee',BOOT.key,TR[i].code);ME.mh=(t2.mh||[]).slice().reverse();TR[i].tn=(t2.track||[]).length}catch(e){}ME.all=meNorm(r);ME.vi=Math.min(ME.vi,ME.all.length-1);const w=[0,1,2,3,4,5,6].map(d=>Object.keys(menuFor(r,d)||{}).join(''));TR[i].hm=[...new Set(w.join(''))].join('');TR[i].hmw=r&&r.v===2?w:null;meRender();
       const mb=document.querySelector(`[data-menu="${i}"]`);if(mb)mb.textContent='תפריט'+(TR[i].hm?' ✓':'');summary();if(r&&mg){Object.assign(TR[i].goals,{p:mg.p,c:mg.c,f:mg.f,px:0,cx:0,fx:0});cards();const el2=$('mn'+i);if(el2){el2.hidden=false;meRender()}}
       flash('mem'+i,r?'התפריט נשמר. המתאמן יראה אותו בלשונית "תפריט"'+(mg?`. היעדים עודכנו לפי התפריט${mg.avg?' (ממוצע שבועי של התפריטים)':''}: חלבון ${mg.p}, פחמימה ${mg.c}, שומן ${mg.f} (${fmt(kc(mg.p,mg.c,mg.f))} קל׳)`+(TR[i].goals.cyc&&TR[i].goals.cyc.m!=='o'?'. שימו לב: מוגדרת מחזוריות פחמימות, והיא עדיין קובעת את היעדים':''):''):'התפריט נמחק')}
@@ -2709,7 +2733,7 @@ document.addEventListener('click',async e=>{if(e.target.matches&&e.target.matche
   else if(d.cyx){const [i,j]=d.cyx.split(':').map(Number),c=CY[i];c.types.splice(j,1);c.wk=c.wk.map(v=>v===j?0:v>j?v-1:v);cyRender(i)}
   else if(d.cys){const i=+d.cys,c=CY[i];if(c.m==='t'&&c.types.some(t=>!String(t.n).trim())){flash('cym'+i,'חסר שם לאחד מסוגי הימים');return}
     const fr=c.fr.some(f=>+f.t)?c.fr.map(f=>+f.t===2?f:{t:+f.t}):null;
-    let cyc=c.m==='t'?{m:'t',types:c.types,wk:c.wk}:c.m==='d'?{m:'d',days:c.days}:fr?{m:'o'}:null;if(cyc&&fr)cyc.fr=fr;b.disabled=true;
+    let cyc=c.m==='t'?{m:'t',types:c.types,wk:c.wk}:c.m==='d'?{m:'d',days:c.days}:c.m==='a'?{m:'a',types:c.ta.map((t,j)=>({...t,n:j?'יום מנוחה':'יום אימון'}))}:fr?{m:'o'}:null;if(cyc&&fr)cyc.fr=fr;b.disabled=true;
     const nb=cyc?cAvg({...base6(TR[i].goals),cyc}):base6(TR[i].goals);
     try{TR=await run('setGoals',BOOT.key,TR[i].code,{...nb,cyc});cards();flash('cm'+i,cyc?(cyc.m!=='o'?`נשמר. היעדים הכלליים עודכנו לממוצע השבועי: חלבון ${nb.p}, פחמימה ${nb.c}, שומן ${nb.f}`:'נשמר'):'כובה. יעד אחד לכל השבוע')}catch(err){b.disabled=false;flash('cym'+i,'לא נשמר: '+err.message)}}
   else if(d.del){const i=+d.del,t=TR[i];if(!confirm(`למחוק את ${t.name}?\n\nהוא ייעלם מהרשימה ומהסיכום, והקישור האישי שלו יפסיק לעבוד. אי אפשר לבטל.`))return;b.disabled=true;
