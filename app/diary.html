@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
-<meta name="hv-ver" content="1798803693">
+<meta name="hv-ver" content="1798813237">
 <base target="_top">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -766,6 +766,9 @@ table.g{border-collapse:collapse;width:100%;min-width:720px;font-size:14px}
 .segc{display:flex;gap:4px;background:var(--fld);border-radius:13px;padding:3px;margin:10px 0}
 .segc button{flex:1;padding:10px 6px;border-radius:10px;font-size:13.5px;color:var(--mu);font-weight:600;min-height:42px}.segc button.on{background:var(--navy);color:#fff}
 .lbl{display:block;font-size:12.5px;color:var(--mu);margin:14px 0 6px}
+.prdue{border:1px solid var(--pink);border-radius:16px;padding:14px 16px;margin:12px 0}.prdue h3{margin:0 0 6px;font-size:17px}
+.prr{padding:10px 0;border-bottom:1px solid var(--hl)}.prr:last-child{border-bottom:0}.prb{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:center}.prb .btn{flex:none;min-height:42px}
+.prc{border:1px solid var(--hl);border-radius:14px;padding:10px 14px;margin:12px 0}.prc details{margin-top:6px}
 .opt{display:block;width:100%;text-align:right;border-bottom:1px solid var(--hl);padding:14px 8px;min-height:54px}
 .opt.on{background:var(--fld);border-radius:12px;box-shadow:inset -3px 0 0 var(--red)}
 .wkr{display:grid;grid-template-columns:64px minmax(0,1fr) 120px;gap:8px;align-items:center;margin-top:6px}
@@ -818,7 +821,7 @@ function seed(){
  const T=today();
  const block=(name,start)=>({id:uid(),n:name,start,weeks:clone(weeks),wos:clone(wos)});
 
- return{v:1,lib,trainees:[],me:null,tpl:[{id:'d1',n:'פיתוח מסת שריר · 6 שבועות',weeks:clone(weeks),wos:clone(wos)},{id:'d2',n:'בלוק כוח · 4 שבועות',weeks:[{p:'v',r:2},{p:'h',r:0},{p:'p',r:-1},{p:'d',r:5}],wos:null}],
+ return{v:1,lib,trainees:[],me:null,proto:{pr:[{id:'p1',n:'2 סטים · RIR 2',st:2,r:2,wk:2,rm:2,nx:['p2','p3'],nt:'דוגמה: אפשר לשנות או למחוק'},{id:'p2',n:'3 סטים · RIR 1',st:3,r:1,wk:2,rm:2,nx:['p4'],nt:''},{id:'p3',n:'2 סטים · RIR 1',st:2,r:1,wk:2,rm:2,nx:['p2','p4'],nt:''},{id:'p4',n:'שבוע הורדת עצימות',st:2,r:4,wk:1,rm:1,nx:['p1'],nt:''}],as:{}},tpl:[{id:'d1',n:'פיתוח מסת שריר · 6 שבועות',weeks:clone(weeks),wos:clone(wos)},{id:'d2',n:'בלוק כוח · 4 שבועות',weeks:[{p:'v',r:2},{p:'h',r:0},{p:'p',r:-1},{p:'d',r:5}],wos:null}],
   feed:[],
   role:'t',view:'home',sel:null,tab:'A',ctab:'list',cur:null,last:null,sent:{}};
 }
@@ -826,13 +829,13 @@ const API=parent.HVT_API,ROLE=API.mode==='c'?'c':'t',LK='hvt-ui-'+(ROLE==='c'?'c
 const DEF=seed();let S=null,SNAP=null,BUSY=0,ERR=0;
 const UIK=['view','sel','tab','ctab','cur','last','sent','q','libq'];
 function build(d){const ui=S||(()=>{try{return JSON.parse(localStorage.getItem(LK))||{}}catch(e){return{}}})();
- const N={v:1,lib:d.lib||DEF.lib,rules:d.rules||{m:5,f:2.5,plate:true},tpl:d.tpl||DEF.tpl,feed:d.feed||[],role:ROLE,
+ const N={v:1,lib:d.lib||DEF.lib,rules:d.rules||{m:5,f:2.5,plate:true},tpl:d.tpl||DEF.tpl,feed:d.feed||[],role:ROLE,proto:d.proto||(ROLE==='c'?clone(DEF.proto):{pr:[],as:{}}),
   trainees:ROLE==='c'?d.trainees:[d.me],me:ROLE==='t'?d.me.id:null};
  UIK.forEach(k=>{if(ui[k]!==undefined)N[k]=ui[k]});N.view=N.view||'home';N.ctab=N.ctab||'list';N.sent=N.sent||{};N.q=N.q||[];
  if(N.sel&&!N.trainees.some(t=>t.id===N.sel))N.sel=null;
  if(ROLE==='t'){const b=N.trainees[0].block;if(N.cur&&(!b||!b.wos.some(o=>o.id===N.cur.wo)))N.cur=null;if(N.last&&(!b||!b.wos.some(o=>o.id===N.last.wo)))N.last=null;if(N.view==='wo'&&!N.cur)N.view='home';if(N.view==='sum'&&!N.last)N.view='home'}
- S=N;SNAP=snap();if(ROLE==='c'&&!d.tpl)SNAP.tpl={}}
-function snap(){if(ROLE!=='c')return null;const o={lib:JSON.stringify(S.lib),rules:JSON.stringify(S.rules),tpl:{},bl:{},rd:S.feed.filter(f=>f.rd).map(f=>f.id).join(',')};
+ S=N;S.proto.pr=S.proto.pr||[];S.proto.as=S.proto.as||{};SNAP=snap();if(ROLE==='c'&&!d.tpl)SNAP.tpl={};if(ROLE==='c'&&!d.proto)SNAP.pro=''}
+function snap(){if(ROLE!=='c')return null;const o={lib:JSON.stringify(S.lib),rules:JSON.stringify(S.rules),pro:JSON.stringify(S.proto),tpl:{},bl:{},rd:S.feed.filter(f=>f.rd).map(f=>f.id).join(',')};
  S.tpl.forEach(p=>o.tpl[p.id]=JSON.stringify(p));S.trainees.forEach(t=>o.bl[t.id]=JSON.stringify(t.block));return o}
 let SYT=0;
 const save=()=>{const u={};UIK.forEach(k=>u[k]=S[k]);try{localStorage.setItem(LK,JSON.stringify(u))}catch(e){}clearTimeout(SYT);SYT=setTimeout(sync,400)};
@@ -842,6 +845,7 @@ async function sync(){if(BUSY||!S)return;BUSY=1;let ok=true;
   else{const n=snap(),o=SNAP,K=API.key;
    if(n.lib!==o.lib){await API.run('trainSet',K,'lib','',S.lib);o.lib=n.lib}
    if(n.rules!==o.rules){await API.run('trainSet',K,'rules','',S.rules);o.rules=n.rules}
+   if(n.pro!==o.pro){await API.run('trainSet',K,'proto','',S.proto);o.pro=n.pro}
    for(const id of new Set([...Object.keys(n.tpl),...Object.keys(o.tpl)]))if(n.tpl[id]!==o.tpl[id]){await API.run('trainSet',K,'tpl',id,n.tpl[id]?JSON.parse(n.tpl[id]):null);if(n.tpl[id])o.tpl[id]=n.tpl[id];else delete o.tpl[id]}
    for(const id of Object.keys(n.bl))if(n.bl[id]!==o.bl[id]){await API.run('trainSet',K,'block',id,JSON.parse(n.bl[id]));o.bl[id]=n.bl[id]}
    if(n.rd!==o.rd){const ids=S.feed.filter(f=>f.rd).map(f=>f.id);await API.run('trainSet',K,'read','',ids);o.rd=n.rd}}
@@ -953,15 +957,53 @@ function saveWo(){
 }
 
 /* ---------- COACH ---------- */
+/* ---------- פרוטוקולים: המאמן מגדיר, המערכת זוכרת ומזכירה מה האפשרויות להמשך ---------- */
+const PRt=id=>S.proto.pr.find(p=>p.id===id);
+const prAs=tid=>S.proto.as[tid]??=[];
+const prDue=a=>{const P=PRt(a.p);if(!P||a.dn)return null;return a.sn||addD(a.s,Math.round((+P.rm||+P.wk||1)*7))};
+const prIsDue=a=>{const d=prDue(a);return !!d&&d<=today()};
+const prAllDue=()=>S.trainees.flatMap(t=>(S.proto.as[t.id]||[]).filter(prIsDue).map(a=>({t,a})));
+const prDesc=P=>[P.st?P.st+' סטים':'',P.r!=null&&P.r!==''?rirTxt(+P.r):'',P.wk?P.wk+' שבועות':''].filter(Boolean).join(' · ');
+function prRem(t,a){const P=PRt(a.p),nx=(P.nx||[]).map(PRt).filter(Boolean);
+ return `<div class="prr"><div class="f"><b>🔔 ${esc(t.n)} · ${esc(P.n)}${a.on?' · '+esc(a.on):''}</b><span class="fa sm">התחיל ${dd(a.s)}</span></div>
+ ${P.nt?`<div class="ey">${esc(P.nt)}</div>`:''}<div class="ey" style="margin-top:6px">הגיע הזמן להחליט. האפשרויות להמשך:</div>
+ <div class="prb">${nx.map(x=>`<button class="btn p" data-prgo="${t.id}|${a.id}|${x.id}">${esc(x.n)}</button>`).join('')||'<span class="fa sm">לא הוגדרו אפשרויות להמשך</span>'}
+ <button class="btn" data-prsn="${t.id}|${a.id}">לדחות בשבוע</button><button class="lnk" data-prdn="${t.id}|${a.id}">סיום בלי המשך</button></div></div>`}
+function prTab(){const L=S.proto.pr;
+ return `<div style="max-width:640px"><p class="ey">פרוטוקול = מה עושים עכשיו (למשל 2 סטים, RIR 2) וכמה זמן. מתחילים פרוטוקול למתאמן במסך שלו, והמערכת זוכרת. כשמגיע הזמן שהגדרת, היא מזכירה לך כאן ובמסך המתאמנים, ומציגה את האפשרויות להמשך שהגדרת מראש.</p>
+ ${L.map(P=>`<div class="tr" style="cursor:default"><div class="f"><span class="nm" style="font-size:17px">${esc(P.n)}</span><span class="f" style="gap:12px"><button class="lnk" data-pred="${P.id}">עריכה</button><button class="lnk" data-prdel="${P.id}">מחיקה</button></span></div>
+  <div class="ey">${esc(prDesc(P))} · תזכורת אחרי ${P.rm||P.wk||1} שבועות</div>${(P.nx||[]).length?`<div class="ey">אפשרויות להמשך: ${(P.nx||[]).map(PRt).filter(Boolean).map(x=>esc(x.n)).join(' / ')}</div>`:''}${P.nt?`<div class="fa sm">${esc(P.nt)}</div>`:''}</div>`).join('')||'<div class="empty">עוד אין פרוטוקולים</div>'}
+ <button class="btn p full" style="margin-top:14px" data-pred="new">＋ פרוטוקול חדש</button></div>`}
+function prEdSheet(id){const P0=id==='new'?{id:uid(),n:'',st:2,r:2,wk:2,rm:2,nx:[],nt:''}:clone(PRt(id));const st=P0;
+ openSheet({kind:'pr',st,isNew:id==='new',html:()=>`${shHead(SH.isNew?'פרוטוקול חדש':'עריכת פרוטוקול')}
+ <label class="lbl" for="prn">שם</label><input class="inp" id="prn" value="${esc(st.n)}" placeholder="למשל: 2 סטים · RIR 2">
+ <div class="f" style="gap:10px"><div style="flex:1"><label class="lbl" for="prst">סטים</label><input class="inp" id="prst" inputmode="numeric" value="${st.st||''}"></div><div style="flex:1"><label class="lbl" for="prr">RIR</label><select class="inp" id="prr"><option value="">—</option>${rirOpts(st.r===''||st.r==null?null:+st.r)}</select></div></div>
+ <div class="f" style="gap:10px"><div style="flex:1"><label class="lbl" for="prwk">כמה שבועות</label><input class="inp" id="prwk" inputmode="numeric" value="${st.wk||''}"></div><div style="flex:1"><label class="lbl" for="prrm">להזכיר לי אחרי (שבועות)</label><input class="inp" id="prrm" inputmode="numeric" value="${st.rm||''}"></div></div>
+ <label class="lbl">אפשרויות להמשך (מה המערכת תציע לך)</label>${S.proto.pr.filter(x=>x.id!==st.id).map(x=>`<button class="f" style="justify-content:flex-start;gap:12px;min-height:44px;width:100%;text-align:right" data-prnx="${x.id}"><span class="ck ${st.nx.includes(x.id)?'on':''}" style="width:28px;height:28px;font-size:13px">${st.nx.includes(x.id)?'✓':''}</span><span>${esc(x.n)}</span></button>`).join('')||'<div class="fa sm">קודם יוצרים עוד פרוטוקולים, ואז בוחרים אותם כאן</div>'}
+ <label class="lbl" for="prnt">הערה לעצמי (לא חובה)</label><input class="inp" id="prnt" value="${esc(st.nt||'')}" placeholder="למשל: רק אם הוא מתאושש טוב">
+ <button class="btn p full" style="margin-top:16px" id="prsave">שמירה</button>`})}
+function prStartSheet(){const t=trn(S.sel);const st={p:S.proto.pr[0]?.id,on:'',s:today()};
+ openSheet({kind:'prs',st,html:()=>`${shHead('התחלת פרוטוקול · '+t.n)}
+ ${S.proto.pr.map(P=>`<button class="opt ${st.p===P.id?'on':''}" data-prp="${P.id}"><div class="f"><b>${esc(P.n)}</b><span class="fa sm">${esc(prDesc(P))}</span></div></button>`).join('')||'<div class="empty">קודם מגדירים פרוטוקולים בלשונית "פרוטוקולים"</div>'}
+ <label class="lbl" for="pron">על מה (לא חובה)</label><input class="inp" id="pron" value="${esc(st.on)}" placeholder="למשל: רגליים, או כל הבלוק">
+ <label class="lbl" for="prsd">תאריך התחלה</label><input class="inp" type="date" id="prsd" value="${st.s}">
+ <button class="btn p full" style="margin-top:16px" id="prgo">התחלה</button>`})}
+function prCard(t){const L=(S.proto.as[t.id]||[]),on=L.filter(a=>!a.dn&&PRt(a.p)),old=L.filter(a=>a.dn&&PRt(a.p)).slice(-8).reverse();
+ return `<div class="prc"><div class="f"><b>🧠 פרוטוקולים</b><button class="lnk" id="prnew">＋ התחלת פרוטוקול</button></div>
+ ${on.map(a=>{const P=PRt(a.p),d=prDue(a);return prIsDue(a)?prRem(t,a):`<div class="f line"><span><b>${esc(P.n)}</b>${a.on?' · '+esc(a.on):''} <span class="fa sm">· התחיל ${dd(a.s)}</span></span><span class="mu sm">תזכורת ב־${dd(d)} <button class="lnk" data-prdn="${t.id}|${a.id}">סיום</button></span></div>`}).join('')||'<div class="fa sm" style="padding:8px 0">אין פרוטוקול פעיל</div>'}
+ ${old.length?`<details><summary class="fa sm">היסטוריה (${old.length})</summary>${old.map(a=>`<div class="fa sm line">${esc(PRt(a.p).n)}${a.on?' · '+esc(a.on):''} · ${dd(a.s)}–${dd(a.dn)}${a.ch&&PRt(a.ch)?' → '+esc(PRt(a.ch).n):''}</div>`).join('')}</details>`:''}</div>`}
+function prNext(tid,aid,nid){const a=prAs(tid).find(x=>x.id===aid);if(!a)return;a.dn=today();if(nid){a.ch=nid;prAs(tid).push({id:uid(),p:nid,s:today(),on:a.on||''})}prAs(tid).splice(0,Math.max(0,prAs(tid).length-40));save();render()}
 function cHome(){
  const unread=S.feed.filter(f=>!f.rd).length;
- const tabs=[['list','מתאמנים'],['feed','עדכונים'+(unread?`<span class="bd">${unread}</span>`:'')],['tpl','תבניות'],['lib','מאגר תרגילים'],['rules','כללי התקדמות']];
+ const tabs=[['list','מתאמנים'],['feed','עדכונים'+(unread?`<span class="bd">${unread}</span>`:'')],['tpl','תבניות'],['lib','מאגר תרגילים'],['rules','כללי התקדמות'],['pr','🧠 פרוטוקולים'+(prAllDue().length?`<span class="bd">${prAllDue().length}</span>`:'')]];
  let h=`<div class="ey">${S.trainees.length} מתאמנים</div><h1 style="margin-top:4px">אימונים</h1><div class="tabs">${tabs.map(([k,n])=>`<button class="${S.ctab===k?'on':''}" data-ctab="${k}">${n}</button>`).join('')}</div>`;
+ if(S.ctab==='list'){const D=prAllDue();if(D.length)h+=`<div class="prdue"><h3>🔔 תזכורות (${D.length})</h3>${D.map(({t,a})=>prRem(t,a)).join('')}</div>`}
+ if(S.ctab==='pr')h+=prTab();
  if(S.ctab==='list')h+=`<div class="grid">${S.trainees.length?'':'<div class="empty">עוד אין מתאמנים. מוסיפים מתאמן במסך היומן.</div>'}${S.trainees.map(t=>{const b=t.block,wi=wkIdx(b),st=stuckList(t);const lh=t.hist[t.hist.length-1];const ups=S.feed.filter(f=>f.tr===t.id&&f.k==='up'&&Date.now()-f.t<7*864e5).length;
   const ended=b&&wi>=b.weeks.length,wk=b?b.weeks[curWk(b)]:null;
   return`<button class="tr" data-tr="${t.id}"><div class="f"><span class="nm">${esc(t.n)}</span>${b?(ended?'<span class="red sm">הבלוק הסתיים</span>':`<span class="n"><span style="font-size:18px;font-weight:300">${pad(wi+1)}</span><span class="fa">/${pad(b.weeks.length)}</span></span>`):'<span class="fa sm">אין בלוק</span>'}</div>
   ${b?`<div class="ey">${esc(b.n)} · ${PH[wk.p].n} · <span class="red">${rirTxt(wk.r)}</span></div>${segH(b,wi)}`:'<div class="ey">לחיצה כדי לבנות בלוק ראשון</div>'}
-  <div class="sts">${b?`<span class="mu">${weekCount(t)}/${b.wos.length} השבוע</span>`:''}${st.length?`<span class="pink">⚠️ ${st.length} תקוע</span>`:''}${ups?`<span class="grn">⬆️ ${ups} עליות</span>`:''}${lh?`<span class="fa">אחרון ${dd(lh.date)}</span>`:''}</div></button>`}).join('')}</div>`;
+  <div class="sts">${b?`<span class="mu">${weekCount(t)}/${b.wos.length} השבוע</span>`:''}${(S.proto.as[t.id]||[]).some(prIsDue)?'<span class="pink">🔔 פרוטוקול</span>':''}${st.length?`<span class="pink">⚠️ ${st.length} תקוע</span>`:''}${ups?`<span class="grn">⬆️ ${ups} עליות</span>`:''}${lh?`<span class="fa">אחרון ${dd(lh.date)}</span>`:''}</div></button>`}).join('')}</div>`;
  if(S.ctab==='feed')h+=`<div class="f"><span class="ey">${unread} חדשים</span><button class="lnk" id="rdall">סימון הכל כנקרא</button></div>${S.feed.map(f=>`<div class="feed ${f.rd?'':'new'}"><span class="dot"></span><div style="flex:1"><div class="${f.k==='up'?'grn':f.k==='stuck'?'pink':''}">${f.k==='up'?'⬆️ ':f.k==='stuck'?'⚠️ ':''}${esc(f.m)}</div><div class="fa sm">${new Date(f.t).toLocaleString('he-IL',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})}</div></div></div>`).join('')||'<div class="empty">אין עדכונים</div>'}`;
  if(S.ctab==='tpl')h+=`<p class="ey">תבנית נשמרת מתוך בלוק של מתאמן (״שמירה כתבנית״), ומשמשת לבניית בלוק חדש.</p><div class="grid">${S.tpl.map(p=>`<div class="tr"><div class="f"><span class="nm" style="font-size:17px">${esc(p.n)}</span><span class="fa sm">${p.weeks.length} שבועות</span></div><div class="ey">${p.wos?esc(p.wos.map(w=>w.k+' '+w.n).join(' · '))+' · '+p.wos.reduce((a,w)=>a+w.ex.length,0)+' תרגילים':'שלבים בלבד, בלי תרגילים'}</div><div class="seg">${p.weeks.map(w=>`<i style="background:#5f87d9"></i>`).join('')}</div><div class="f" style="justify-content:flex-start;gap:18px"><button class="lnk" data-tren="${p.id}">שינוי שם</button><button class="lnk" data-tdel="${p.id}">מחיקה</button></div></div>`).join('')||'<div class="empty">עוד אין תבניות</div>'}</div>`;
  if(S.ctab==='rules')h+=`<div style="max-width:520px"><p class="ey">כשמתאמן מגיע לטווח העליון של החזרות בסט, האפליקציה אומרת לו בכמה לעלות באימון הבא, לפי מה שמוגדר כאן. אחרי העלייה הוא מתחיל שוב מהמינימום.</p>
@@ -977,10 +1019,11 @@ function libRows(){const q=(S.libq||'').trim();return S.lib.filter(e=>!q||e.n.in
 function cTr(){
  const t=trn(S.sel),b=t.block;
  let h=`<button class="lnk" data-back="1">→ כל המתאמנים</button>`;
- if(!b)return h+`<h1>${esc(t.n)}</h1><div class="empty">אין בלוק פעיל.<br><br><button class="btn p" id="newb">＋ בניית בלוק</button></div>`;
+ if(!b)return h+`<h1>${esc(t.n)}</h1>${prCard(t)}<div class="empty">אין בלוק פעיל.<br><br><button class="btn p" id="newb">＋ בניית בלוק</button></div>`;
  const wi=wkIdx(b),st=stuckList(t),cw=curWk(b);
  h+=`<div class="f" style="flex-wrap:wrap;align-items:flex-end"><div><h1>${esc(t.n)}</h1><div class="ey">${esc(b.n)} · ${dd(b.start)}–${dd(addD(b.start,b.weeks.length*7-1))} · שבוע ${cw+1}/${b.weeks.length} · ${PH[b.weeks[cw].p].n}</div></div><div class="f" style="gap:8px"><button class="btn" id="savet">שמירה כתבנית</button><button class="btn p" id="newb">＋ בלוק חדש</button></div></div>
  ${segH(b,wi)}
+ ${prCard(t)}
  ${st.length?`<div class="line nb pink">⚠️ ${esc(grp(st).join(' | '))} · שבועיים ללא התקדמות</div>`:''}
  <div class="tabs">${b.wos.map(o=>`<button class="${S.tab===o.id?'on':''}" data-tab="${o.id}">אימון ${esc(o.k)} · ${esc(o.n)}</button>`).join('')}<button data-addwo="1">＋ אימון</button><button class="${S.tab==='wk'?'on':''}" data-tab="wk">שבועות ו־RIR</button><button class="${S.tab==='log'?'on':''}" data-tab="log">יומן אימונים</button></div>`;
  if(S.tab==='wk')return h+cWeeks(b);
@@ -1066,6 +1109,12 @@ document.addEventListener('click',e=>{
  if(el=g('[data-star]')){S.last.note=$('sumnote').value;S.last.stars=+el.dataset.star;save();render();return}
  if(g('#savewo')){saveWo();return}
  if(el=g('[data-ctab]')){S.ctab=el.dataset.ctab;save();render();return}
+ if(el=g('[data-prgo]')){const [t,a,n]=el.dataset.prgo.split('|');prNext(t,a,n);toast('התחיל: '+PRt(n).n+' ✓');return}
+ if(el=g('[data-prsn]')){const [t,a]=el.dataset.prsn.split('|'),x=prAs(t).find(y=>y.id===a);if(x){x.sn=addD(today(),7);save();render();toast('נזכיר שוב ב־'+dd(x.sn))}return}
+ if(el=g('[data-prdn]')){const [t,a]=el.dataset.prdn.split('|');if(!confirm('לסיים את הפרוטוקול?'))return;prNext(t,a,null);return}
+ if(el=g('[data-pred]')){prEdSheet(el.dataset.pred);return}
+ if(el=g('[data-prdel]')){const P=PRt(el.dataset.prdel);if(!confirm('למחוק את '+P.n+'?'))return;S.proto.pr=S.proto.pr.filter(x=>x!==P);S.proto.pr.forEach(x=>x.nx=(x.nx||[]).filter(i=>i!==P.id));save();render();return}
+ if(g('#prnew')){prStartSheet();return}
  if(g('#rdall')){S.feed.forEach(f=>f.rd=1);save();render();return}
  if(el=g('[data-tr]')){S.sel=el.dataset.tr;const b=trn(S.sel).block;S.tab=b?b.wos[0].id:'A';save();render();scrollTo(0,0);return}
  if(g('[data-back]')){S.sel=null;save();render();return}
@@ -1096,6 +1145,12 @@ document.addEventListener('click',e=>{
    if(g('#csave')){sync();keep();const b=trn(S.sel).block,x=b.wos.find(o=>o.id===S.tab).ex[SH.xi];x.wk=x.wk.map((s,i)=>(st.scope==='all'||(st.scope==='on'&&i>=SH.wi)||i===SH.wi)?clone(st.sets):s);x.rest=st.rest;x.note=st.note.trim();save();closeSheet();render();toast('נשמר ✓');return}
    if(g('#cdel')){const b=trn(S.sel).block,o=b.wos.find(o=>o.id===S.tab);o.ex.splice(SH.xi,1);save();closeSheet();render();return}
   }
+  if(SH.kind==='pr'){const keep=()=>{const v=i=>$(i).value.trim(),n=i=>{const x=parseFloat(v(i).replace(',','.'));return x>0?x:''};st.n=v('prn');st.st=n('prst');st.r=v('prr')===''?'':+v('prr');st.wk=n('prwk');st.rm=n('prrm');st.nt=v('prnt')};
+   if(el=g('[data-prnx]')){keep();const i=el.dataset.prnx;st.nx=st.nx.includes(i)?st.nx.filter(x=>x!==i):[...st.nx,i];drawSheet();return}
+   if(g('#prsave')){keep();if(!st.n){toast('חסר שם');return}const i=S.proto.pr.findIndex(x=>x.id===st.id);if(i<0)S.proto.pr.push(st);else S.proto.pr[i]=st;save();closeSheet();render();toast('נשמר ✓');return}}
+  if(SH.kind==='prs'){const keep=()=>{st.on=$('pron').value.trim();st.s=$('prsd').value||today()};
+   if(el=g('[data-prp]')){keep();st.p=el.dataset.prp;drawSheet();return}
+   if(g('#prgo')){keep();if(!PRt(st.p)){toast('בחר פרוטוקול');return}prAs(S.sel).push({id:uid(),p:st.p,s:st.s,on:st.on});save();closeSheet();render();toast('הפרוטוקול התחיל · נזכיר לך ב־'+dd(prDue(prAs(S.sel).slice(-1)[0])));return}}
   if(SH.kind==='nb'){
    const keep=()=>{st.n=$('nbn').value;st.start=$('nbs').value;const c=$('nbcopy');if(c)st.copy=c.checked};
    if(el=g('[data-nbm]')){keep();st.mode=el.dataset.nbm;drawSheet();return}
